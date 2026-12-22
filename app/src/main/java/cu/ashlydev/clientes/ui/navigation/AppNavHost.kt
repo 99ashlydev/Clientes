@@ -20,6 +20,7 @@ import androidx.navigation.navArgument
 import cu.ashlydev.clientes.ui.agenda.AgendaScreen
 import cu.ashlydev.clientes.ui.agenda.CitaFormScreen
 import cu.ashlydev.clientes.ui.agenda.EsperaFormScreen
+import cu.ashlydev.clientes.ui.caja.CajaScreen
 import cu.ashlydev.clientes.ui.clientes.ClienteDetalleScreen
 import cu.ashlydev.clientes.ui.clientes.ClienteFormScreen
 import cu.ashlydev.clientes.ui.clientes.ClientesScreen
@@ -46,7 +47,7 @@ fun AppNavHost(navController: NavHostController) {
         composable(Route.Agenda.route) { AgendaScreen(navController) }
         composable(Route.Clientes.route) { ClientesScreen(navController) }
         composable(Route.Servicios.route) { ServiciosScreen(navController) }
-        composable(Route.Caja.route) { SectionScreen("Caja") }
+        composable(Route.Caja.route) { CajaScreen() }
         composable(Route.Mas.route) { SectionScreen("Más") }
 
         // Clientes
