@@ -46,7 +46,6 @@ fun AppNavHost(navController: NavHostController) {
         composable(Route.Clientes.route) { ClientesScreen(navController) }
         composable(Route.Servicios.route) { ServiciosScreen(navController) }
 
-        // Caja con parámetros opcionales
         composable(
             route = "caja?clienteId={clienteId}&servicioId={servicioId}",
             arguments = listOf(
@@ -57,10 +56,8 @@ fun AppNavHost(navController: NavHostController) {
             CajaScreen()
         }
 
-        // Más (accesible desde Dashboard, sin bottom bar)
         composable("mas") { MasScreen(navController) }
 
-        // Clientes
         composable(
             route = "cliente_form?clienteId={clienteId}",
             arguments = listOf(navArgument("clienteId") {
@@ -81,7 +78,6 @@ fun AppNavHost(navController: NavHostController) {
             )
         }
 
-        // Servicios
         composable(
             route = "servicio_form?servicioId={servicioId}",
             arguments = listOf(navArgument("servicioId") {
@@ -115,7 +111,6 @@ fun AppNavHost(navController: NavHostController) {
             })
         ) { RecargoFormScreen(onBack = { navController.popBackStack() }) }
 
-        // Agenda
         composable(
             route = "cita_form?citaId={citaId}&clienteId={clienteId}&fecha={fecha}",
             arguments = listOf(
@@ -128,8 +123,8 @@ fun AppNavHost(navController: NavHostController) {
         composable("espera_form") { EsperaFormScreen(onBack = { navController.popBackStack() }) }
         composable("rellenos") { RellenosScreen(onBack = { navController.popBackStack() }) }
 
-        // Finanzas
         composable("finanzas") { FinanzasScreen(navController, onBack = { navController.popBackStack() }) }
+
         composable(
             route = "gasto_form?gastoId={gastoId}",
             arguments = listOf(navArgument("gastoId") {
@@ -137,16 +132,13 @@ fun AppNavHost(navController: NavHostController) {
             })
         ) { GastoFormScreen(onBack = { navController.popBackStack() }) }
 
-        // Deudas
         composable("deudas") { DeudasScreen(onBack = { navController.popBackStack() }) }
 
-        // Editar pago
         composable(
             route = "editar_pago/{pagoId}",
             arguments = listOf(navArgument("pagoId") { type = NavType.StringType })
         ) { EditarPagoScreen(onBack = { navController.popBackStack() }) }
 
-        // Ajustes
         composable("ajustes") { AjustesScreen(onBack = { navController.popBackStack() }) }
     }
 }

@@ -21,10 +21,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.MoneyOff
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cu.ashlydev.clientes.ui.navigation.AppNavHost
@@ -52,9 +55,11 @@ import cu.ashlydev.clientes.ui.navigation.BottomBar
 import cu.ashlydev.clientes.ui.navigation.Route
 import cu.ashlydev.clientes.ui.theme.ClientesTheme
 import cu.ashlydev.clientes.ui.theme.TikTokBackground
+import cu.ashlydev.clientes.ui.theme.TikTokPink
 import cu.ashlydev.clientes.ui.theme.TikTokSurface
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
+import cu.ashlydev.clientes.ui.theme.TikTokWhite
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -107,6 +112,46 @@ fun ClientesAppRoot() {
         bottomBar = {
             if (esSeccionPrincipal) {
                 BottomBar(navController) { mostrarModalCrear = true }
+            }
+        },
+        floatingActionButton = {
+            when (currentRoute) {
+                Route.Agenda.route -> {
+                    FloatingActionButton(
+                        onClick = { navController.navigate("cita_form") },
+                        containerColor = TikTokPink,
+                        contentColor = TikTokWhite
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = "Nueva cita")
+                    }
+                }
+                Route.Clientes.route -> {
+                    FloatingActionButton(
+                        onClick = { navController.navigate("cliente_form") },
+                        containerColor = TikTokPink,
+                        contentColor = TikTokWhite
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = "Nuevo cliente")
+                    }
+                }
+                Route.Servicios.route -> {
+                    FloatingActionButton(
+                        onClick = { navController.navigate("servicio_form") },
+                        containerColor = TikTokPink,
+                        contentColor = TikTokWhite
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = "Nuevo servicio")
+                    }
+                }
+                "deudas" -> {
+                    FloatingActionButton(
+                        onClick = { navController.navigate("deudas_nueva") },
+                        containerColor = TikTokPink,
+                        contentColor = TikTokWhite
+                    ) {
+                        Icon(Icons.Filled.Add, contentDescription = "Nueva deuda")
+                    }
+                }
             }
         }
     ) { innerPadding ->

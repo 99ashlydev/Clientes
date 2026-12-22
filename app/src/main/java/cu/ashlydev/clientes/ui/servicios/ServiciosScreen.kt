@@ -2,7 +2,6 @@ package cu.ashlydev.clientes.ui.servicios
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -16,7 +15,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
@@ -68,106 +66,82 @@ fun ServiciosScreen(
     val moneda = rememberMoneda()
     var tabIndex by remember { mutableStateOf(0) }
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(TikTokBackground)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = 80.dp)
-        ) {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                Spacer(Modifier.height(16.dp))
-                Text(
-                    text = "Servicios",
-                    color = TikTokTextPrimary,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            }
-            Spacer(Modifier.height(10.dp))
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            Spacer(Modifier.height(16.dp))
+            Text(
+                text = "Servicios",
+                color = TikTokTextPrimary,
+                fontSize = 28.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Spacer(Modifier.height(10.dp))
 
-            TabRow(
-                selectedTabIndex = tabIndex,
-                containerColor = TikTokBackground,
-                contentColor = TikTokPink,
-                indicator = { positions ->
-                    if (tabIndex < positions.size) {
-                        TabRowDefaults.SecondaryIndicator(
-                            modifier = Modifier.tabIndicatorOffset(positions[tabIndex]),
-                            color = TikTokPink
-                        )
-                    }
-                },
-                divider = {}
-            ) {
-                tabs.forEachIndexed { i, t ->
-                    Tab(
-                        selected = tabIndex == i,
-                        onClick = { tabIndex = i },
-                        text = {
-                            Text(
-                                text = t,
-                                color = if (tabIndex == i) TikTokTextPrimary else TikTokTextSecondary,
-                                fontWeight = if (tabIndex == i) FontWeight.Bold else FontWeight.Normal,
-                                fontSize = 14.sp
-                            )
-                        }
+        TabRow(
+            selectedTabIndex = tabIndex,
+            containerColor = TikTokBackground,
+            contentColor = TikTokPink,
+            indicator = { positions ->
+                if (tabIndex < positions.size) {
+                    TabRowDefaults.SecondaryIndicator(
+                        modifier = Modifier.tabIndicatorOffset(positions[tabIndex]),
+                        color = TikTokPink
                     )
                 }
-            }
-
-            when (tabIndex) {
-                0 -> ListaServicios(
-                    servicios = state.servicios,
-                    moneda = moneda,
-                    onEdit = { navController.navigate("servicio_form?servicioId=${it.id}") },
-                    onVariantes = { navController.navigate("variantes/${it.id}") },
-                    onToggle = { s, a -> viewModel.setServicioActivo(s, a) },
-                    onDelete = { viewModel.eliminarServicio(it) }
-                )
-                1 -> ListaCombos(
-                    combos = state.combos,
-                    moneda = moneda,
-                    onEdit = { navController.navigate("combo_form?comboId=${it.id}") },
-                    onToggle = { viewModel.toggleComboActivo(it) },
-                    onDelete = { viewModel.eliminarCombo(it) }
-                )
-                2 -> ListaPromos(
-                    promos = state.promociones,
-                    moneda = moneda,
-                    onEdit = { navController.navigate("promocion_form?promoId=${it.id}") },
-                    onToggle = { viewModel.togglePromocionActiva(it) },
-                    onDelete = { viewModel.eliminarPromocion(it) }
-                )
-                3 -> ListaRecargos(
-                    recargos = state.recargos,
-                    moneda = moneda,
-                    onEdit = { navController.navigate("recargo_form?recargoId=${it.id}") },
-                    onToggle = { viewModel.toggleRecargoActivo(it) },
-                    onDelete = { viewModel.eliminarRecargo(it) }
+            },
+            divider = {}
+        ) {
+            tabs.forEachIndexed { i, t ->
+                Tab(
+                    selected = tabIndex == i,
+                    onClick = { tabIndex = i },
+                    text = {
+                        Text(
+                            text = t,
+                            color = if (tabIndex == i) TikTokTextPrimary else TikTokTextSecondary,
+                            fontWeight = if (tabIndex == i) FontWeight.Bold else FontWeight.Normal,
+                            fontSize = 14.sp
+                        )
+                    }
                 )
             }
         }
 
-        FloatingActionButton(
-            onClick = {
-                when (tabIndex) {
-                    0 -> navController.navigate("servicio_form")
-                    1 -> navController.navigate("combo_form")
-                    2 -> navController.navigate("promocion_form")
-                    3 -> navController.navigate("recargo_form")
-                }
-            },
-            containerColor = TikTokPink,
-            contentColor = TikTokWhite,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = 96.dp)
-        ) {
-            Icon(Icons.Filled.Add, contentDescription = "Nuevo")
+        when (tabIndex) {
+            0 -> ListaServicios(
+                servicios = state.servicios,
+                moneda = moneda,
+                onEdit = { navController.navigate("servicio_form?servicioId=${it.id}") },
+                onVariantes = { navController.navigate("variantes/${it.id}") },
+                onToggle = { s, a -> viewModel.setServicioActivo(s, a) },
+                onDelete = { viewModel.eliminarServicio(it) }
+            )
+            1 -> ListaCombos(
+                combos = state.combos,
+                moneda = moneda,
+                onEdit = { navController.navigate("combo_form?comboId=${it.id}") },
+                onToggle = { viewModel.toggleComboActivo(it) },
+                onDelete = { viewModel.eliminarCombo(it) }
+            )
+            2 -> ListaPromos(
+                promos = state.promociones,
+                moneda = moneda,
+                onEdit = { navController.navigate("promocion_form?promoId=${it.id}") },
+                onToggle = { viewModel.togglePromocionActiva(it) },
+                onDelete = { viewModel.eliminarPromocion(it) }
+            )
+            3 -> ListaRecargos(
+                recargos = state.recargos,
+                moneda = moneda,
+                onEdit = { navController.navigate("recargo_form?recargoId=${it.id}") },
+                onToggle = { viewModel.toggleRecargoActivo(it) },
+                onDelete = { viewModel.eliminarRecargo(it) }
+            )
         }
     }
 }
@@ -186,7 +160,7 @@ private fun ListaServicios(
         return
     }
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -239,7 +213,7 @@ private fun ListaCombos(
         return
     }
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -289,7 +263,7 @@ private fun ListaPromos(
         return
     }
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -341,7 +315,7 @@ private fun ListaRecargos(
         return
     }
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {

@@ -8,7 +8,6 @@ import cu.ashlydev.clientes.data.repository.ClienteRepository
 import cu.ashlydev.clientes.data.repository.DeudaRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first

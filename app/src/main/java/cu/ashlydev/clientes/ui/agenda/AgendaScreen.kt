@@ -19,10 +19,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -66,111 +64,90 @@ fun AgendaScreen(
     val state by viewModel.uiState.collectAsState()
     var modoCalendario by remember { mutableStateOf(false) }
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
             .background(TikTokBackground)
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(bottom = 80.dp)
-        ) {
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                Spacer(Modifier.height(16.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = "Agenda",
-                        color = TikTokTextPrimary,
-                        fontSize = 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChipEtiqueta(
-                        texto = "Rellenos",
-                        onClick = { navController.navigate("rellenos") },
-                        colorFondo = TikTokCyan.copy(alpha = 0.2f),
-                        colorTexto = TikTokCyan
-                    )
-                    ChipEtiqueta(
-                        texto = "+ A espera",
-                        onClick = { navController.navigate("espera_form") }
-                    )
-                    ChipEtiqueta(
-                        texto = if (modoCalendario) "Calendario" else "Vista hoy",
-                        onClick = { modoCalendario = !modoCalendario }
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-            }
-
-            if (modoCalendario) {
-                CalendarioMensual(
-                    mesActual = state.mesActual,
-                    diaSeleccionado = state.diaSeleccionado,
-                    citasMes = state.citasMes,
-                    onDiaClick = { viewModel.seleccionarDia(it) },
-                    onMesAnterior = { viewModel.irMesAnterior() },
-                    onMesSiguiente = { viewModel.irMesSiguiente() },
-                    onHoy = { viewModel.irHoy() }
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            Spacer(Modifier.height(16.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Agenda",
+                    color = TikTokTextPrimary,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
                 )
             }
-
-            val tituloDia = if (Formatos.inicioDelDia(System.currentTimeMillis()) == state.diaSeleccionado)
-                "Hoy · ${Formatos.fecha(state.diaSeleccionado)}"
-            else Formatos.fecha(state.diaSeleccionado)
-
-            Column(Modifier.padding(horizontal = 16.dp)) {
-                Spacer(Modifier.height(10.dp))
-                Text(tituloDia, color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChipEtiqueta(
+                    texto = "Rellenos",
+                    onClick = { navController.navigate("rellenos") },
+                    colorFondo = TikTokCyan.copy(alpha = 0.2f),
+                    colorTexto = TikTokCyan
+                )
+                ChipEtiqueta(
+                    texto = "+ A espera",
+                    onClick = { navController.navigate("espera_form") }
+                )
+                ChipEtiqueta(
+                    texto = if (modoCalendario) "Calendario" else "Vista hoy",
+                    onClick = { modoCalendario = !modoCalendario }
+                )
             }
-
-            if (state.citasHoy.isEmpty()) {
-                EstadoVacio("Sin citas", "Toca + para agendar una cita")
-            } else {
-                LazyColumn(
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    items(state.citasHoy, key = { it.cita.id }) { item ->
-                        TarjetaCita(
-                            item = item,
-                            onEditar = { navController.navigate("cita_form?citaId=${item.cita.id}") },
-                            onCambiarEstado = { estado -> viewModel.actualizarEstado(item.cita, estado) },
-                            onEliminar = { viewModel.eliminarCita(item.cita) },
-                            onCobrar = {
-                                val cid = item.cita.clienteId
-                                val sid = item.cita.servicioId
-                                val url = buildString {
-                                    append("caja?clienteId=$cid")
-                                    if (sid != null) append("&servicioId=$sid")
-                                }
-                                navController.navigate(url)
-                            }
-                        )
-                    }
-                }
-            }
+            Spacer(Modifier.height(8.dp))
         }
 
-        // FAB flotante abajo a la derecha, encima de la barra
-        FloatingActionButton(
-            onClick = {
-                if (modoCalendario) navController.navigate("cita_form?fecha=${state.diaSeleccionado}")
-                else navController.navigate("cita_form")
-            },
-            containerColor = TikTokPink,
-            contentColor = TikTokWhite,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = 16.dp, bottom = 96.dp)
-        ) {
-            Icon(Icons.Filled.Add, contentDescription = "Nueva cita")
+        if (modoCalendario) {
+            CalendarioMensual(
+                mesActual = state.mesActual,
+                diaSeleccionado = state.diaSeleccionado,
+                citasMes = state.citasMes,
+                onDiaClick = { viewModel.seleccionarDia(it) },
+                onMesAnterior = { viewModel.irMesAnterior() },
+                onMesSiguiente = { viewModel.irMesSiguiente() },
+                onHoy = { viewModel.irHoy() }
+            )
+        }
+
+        val tituloDia = if (Formatos.inicioDelDia(System.currentTimeMillis()) == state.diaSeleccionado)
+            "Hoy · ${Formatos.fecha(state.diaSeleccionado)}"
+        else Formatos.fecha(state.diaSeleccionado)
+
+        Column(Modifier.padding(horizontal = 16.dp)) {
+            Spacer(Modifier.height(10.dp))
+            Text(tituloDia, color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            Spacer(Modifier.height(6.dp))
+        }
+
+        if (state.citasHoy.isEmpty()) {
+            EstadoVacio("Sin citas", "Toca + para agendar una cita")
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.fillMaxSize()
+            ) {
+                items(state.citasHoy, key = { it.cita.id }) { item ->
+                    TarjetaCita(
+                        item = item,
+                        onEditar = { navController.navigate("cita_form?citaId=${item.cita.id}") },
+                        onCambiarEstado = { estado -> viewModel.actualizarEstado(item.cita, estado) },
+                        onEliminar = { viewModel.eliminarCita(item.cita) },
+                        onCobrar = {
+                            val cid = item.cita.clienteId
+                            val sid = item.cita.servicioId
+                            val url = buildString {
+                                append("caja?clienteId=$cid")
+                                if (sid != null) append("&servicioId=$sid")
+                            }
+                            navController.navigate(url)
+                        }
+                    )
+                }
+            }
         }
     }
 }
