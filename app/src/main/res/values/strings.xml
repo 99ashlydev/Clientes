@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Clientes</string>
+
+    <!-- Navegación -->
+    <string name="nav_inicio">Inicio</string>
+    <string name="nav_agenda">Agenda</string>
+    <string name="nav_clientes">Clientes</string>
+    <string name="nav_servicios">Servicios</string>
+    <string name="nav_caja">Caja</string>
+    <string name="nav_mas">Más</string>
+</resources>
