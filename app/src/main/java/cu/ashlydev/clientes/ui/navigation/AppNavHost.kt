@@ -24,6 +24,9 @@ import cu.ashlydev.clientes.ui.caja.CajaScreen
 import cu.ashlydev.clientes.ui.clientes.ClienteDetalleScreen
 import cu.ashlydev.clientes.ui.clientes.ClienteFormScreen
 import cu.ashlydev.clientes.ui.clientes.ClientesScreen
+import cu.ashlydev.clientes.ui.finanzas.FinanzasScreen
+import cu.ashlydev.clientes.ui.finanzas.GastoFormScreen
+import cu.ashlydev.clientes.ui.mas.MasScreen
 import cu.ashlydev.clientes.ui.rellenos.RellenosScreen
 import cu.ashlydev.clientes.ui.servicios.ComboFormScreen
 import cu.ashlydev.clientes.ui.servicios.PromocionFormScreen
@@ -49,7 +52,7 @@ fun AppNavHost(navController: NavHostController) {
         composable(Route.Clientes.route) { ClientesScreen(navController) }
         composable(Route.Servicios.route) { ServiciosScreen(navController) }
         composable(Route.Caja.route) { CajaScreen() }
-        composable(Route.Mas.route) { SectionScreen("Más") }
+        composable(Route.Mas.route) { MasScreen(navController) }
 
         // Clientes
         composable(
@@ -120,6 +123,22 @@ fun AppNavHost(navController: NavHostController) {
         composable("rellenos") {
             RellenosScreen(onBack = { navController.popBackStack() })
         }
+
+        // Finanzas
+        composable("finanzas") {
+            FinanzasScreen(
+                navController = navController,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable("gasto_form") {
+            GastoFormScreen(onBack = { navController.popBackStack() })
+        }
+
+        // Otros (placeholders hasta Pack 9/10)
+        composable("inventario") { SectionScreen("Inventario") }
+        composable("ajustes") { SectionScreen("Ajustes") }
     }
 }
 
