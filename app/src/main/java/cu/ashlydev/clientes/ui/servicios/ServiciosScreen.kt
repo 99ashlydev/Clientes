@@ -1,9 +1,7 @@
 package cu.ashlydev.clientes.ui.servicios
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -12,10 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -38,8 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,8 +43,6 @@ import cu.ashlydev.clientes.data.local.entity.Combo
 import cu.ashlydev.clientes.data.local.entity.Promocion
 import cu.ashlydev.clientes.data.local.entity.Recargo
 import cu.ashlydev.clientes.data.local.entity.Servicio
-import cu.ashlydev.clientes.ui.components.BotonPrincipal
-import cu.ashlydev.clientes.ui.components.CampoTexto
 import cu.ashlydev.clientes.ui.components.ChipEtiqueta
 import cu.ashlydev.clientes.ui.components.EstadoVacio
 import cu.ashlydev.clientes.ui.components.TarjetaTikTok
@@ -59,20 +51,17 @@ import cu.ashlydev.clientes.ui.theme.TikTokCyan
 import cu.ashlydev.clientes.ui.theme.TikTokGray
 import cu.ashlydev.clientes.ui.theme.TikTokGrayLight
 import cu.ashlydev.clientes.ui.theme.TikTokPink
-import cu.ashlydev.clientes.ui.theme.TikTokSurface
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
 import cu.ashlydev.clientes.ui.theme.TikTokWhite
 import cu.ashlydev.clientes.util.Moneda
-import kotlinx.coroutines.flow.StateFlow
 
 private val tabs = listOf("Servicios", "Combos", "Promos", "Recargos")
 
 @Composable
 fun ServiciosScreen(
     navController: NavHostController,
-    viewModel: ServiciosViewModel = hiltViewModel(),
-    promoViewModel: PromocionRecargoViewModel = hiltViewModel()
+    viewModel: ServiciosViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
     var tabIndex by remember { mutableStateOf(0) }
@@ -85,12 +74,14 @@ fun ServiciosScreen(
                     when (tabIndex) {
                         0 -> navController.navigate("servicio_form")
                         1 -> navController.navigate("combo_form")
+                        2 -> navController.navigate("promocion_form")
+                        3 -> navController.navigate("recargo_form")
                     }
                 },
                 containerColor = TikTokPink,
                 contentColor = TikTokWhite
             ) {
-                if (tabIndex <= 1) Icon(Icons.Filled.Add, contentDescription = "Nuevo")
+                Icon(Icons.Filled.Add, contentDescription = "Nuevo")
             }
         }
     ) { padding ->
@@ -142,10 +133,31 @@ fun ServiciosScreen(
             }
 
             when (tabIndex) {
-                0 -> ListaServicios(state.servicios, onEdit = { navController.navigate("servicio_form?servicioId=${it.id}") }, onVariantes = { navController.navigate("variantes/${it.id}") }, onToggle = { s, a -> viewModel.setServicioActivo(s, a) }, onDelete = { viewModel.eliminarServicio(it) })
-                1 -> ListaCombos(state.combos, onEdit = { navController.navigate("combo_form?comboId=${it.id}") }, onToggle = { viewModel.toggleComboActivo(it) }, onDelete = { viewModel.eliminarCombo(it) })
-                2 -> ListaPromos(state.promociones, onDelete = { viewModel.eliminarPromocion(it) }, onToggle = { viewModel.togglePromocionActiva(it) })
-                3 -> ListaRecargos(state.recargos, onDelete = { viewModel.eliminarRecargo(it) }, onToggle = { viewModel.toggleRecargoActivo(it) })
+                0 -> ListaServicios(
+                    servicios = state.servicios,
+                    onEdit = { navController.navigate("servicio_form?servicioId=${it.id}") },
+                    onVariantes = { navController.navigate("variantes/${it.id}") },
+                    onToggle = { s, a -> viewModel.setServicioActivo(s, a) },
+                    onDelete = { viewModel.eliminarServicio(it) }
+                )
+                1 -> ListaCombos(
+                    combos = state.combos,
+                    onEdit = { navController.navigate("combo_form?comboId=${it.id}") },
+                    onToggle = { viewModel.toggleComboActivo(it) },
+                    onDelete = { viewModel.eliminarCombo(it) }
+                )
+                2 -> ListaPromos(
+                    promos = state.promociones,
+                    onEdit = { navController.navigate("promocion_form?promoId=${it.id}") },
+                    onToggle = { viewModel.togglePromocionActiva(it) },
+                    onDelete = { viewModel.eliminarPromocion(it) }
+                )
+                3 -> ListaRecargos(
+                    recargos = state.recargos,
+                    onEdit = { navController.navigate("recargo_form?recargoId=${it.id}") },
+                    onToggle = { viewModel.toggleRecargoActivo(it) },
+                    onDelete = { viewModel.eliminarRecargo(it) }
+                )
             }
         }
     }
@@ -172,10 +184,16 @@ private fun ListaServicios(
             TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { onEdit(s) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(s.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                        Text(
+                            text = s.nombre,
+                            color = TikTokTextPrimary,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp
+                        )
                         Text(
                             text = "${Moneda.formatear(s.precioBase, "USD")} · ${s.duracionMin} min · relleno cada ${s.diasRelleno} días",
-                            color = TikTokTextSecondary, fontSize = 12.sp
+                            color = TikTokTextSecondary,
+                            fontSize = 12.sp
                         )
                         if (!s.activo) {
                             Spacer(Modifier.height(4.dp))
@@ -224,10 +242,16 @@ private fun ListaCombos(
             TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { onEdit(c) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(c.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                        Text(
+                            text = c.nombre,
+                            color = TikTokTextPrimary,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp
+                        )
                         Text(
                             text = "${Moneda.formatear(c.precio, "USD")} · ${c.duracionMin} min",
-                            color = TikTokTextSecondary, fontSize = 12.sp
+                            color = TikTokTextSecondary,
+                            fontSize = 12.sp
                         )
                         if (!c.activo) {
                             Spacer(Modifier.height(4.dp))
@@ -256,11 +280,12 @@ private fun ListaCombos(
 @Composable
 private fun ListaPromos(
     promos: List<Promocion>,
-    onDelete: (Promocion) -> Unit,
-    onToggle: (Promocion) -> Unit
+    onEdit: (Promocion) -> Unit,
+    onToggle: (Promocion) -> Unit,
+    onDelete: (Promocion) -> Unit
 ) {
     if (promos.isEmpty()) {
-        EstadoVacio("Sin promociones", "Cuando quieras agregar una, la creas desde aquí")
+        EstadoVacio("Sin promociones", "Toca + para crear tu primera promoción")
         return
     }
     LazyColumn(
@@ -269,16 +294,25 @@ private fun ListaPromos(
         modifier = Modifier.fillMaxSize()
     ) {
         items(promos, key = { it.id }) { p ->
-            TarjetaTikTok(Modifier.fillMaxWidth()) {
+            TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { onEdit(p) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(p.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                        Text(
+                            text = p.nombre,
+                            color = TikTokTextPrimary,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp
+                        )
                         val desc = when {
                             p.porcentajeDescuento > 0 -> "${p.porcentajeDescuento.toInt()}% de descuento"
                             p.montoFijoDescuento > 0 -> "${Moneda.formatear(p.montoFijoDescuento, "USD")} de descuento"
                             else -> "Sin descuento configurado"
                         }
-                        Text(desc, color = TikTokTextSecondary, fontSize = 12.sp)
+                        Text(
+                            text = desc,
+                            color = TikTokTextSecondary,
+                            fontSize = 12.sp
+                        )
                         if (!p.activa) {
                             Spacer(Modifier.height(4.dp))
                             ChipEtiqueta("Inactiva", colorFondo = TikTokGrayLight, colorTexto = TikTokGray)
@@ -306,11 +340,12 @@ private fun ListaPromos(
 @Composable
 private fun ListaRecargos(
     recargos: List<Recargo>,
-    onDelete: (Recargo) -> Unit,
-    onToggle: (Recargo) -> Unit
+    onEdit: (Recargo) -> Unit,
+    onToggle: (Recargo) -> Unit,
+    onDelete: (Recargo) -> Unit
 ) {
     if (recargos.isEmpty()) {
-        EstadoVacio("Sin recargos", "Cuando quieras agregar uno, lo creas desde aquí")
+        EstadoVacio("Sin recargos", "Toca + para crear tu primer recargo")
         return
     }
     LazyColumn(
@@ -319,11 +354,20 @@ private fun ListaRecargos(
         modifier = Modifier.fillMaxSize()
     ) {
         items(recargos, key = { it.id }) { r ->
-            TarjetaTikTok(Modifier.fillMaxWidth()) {
+            TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { onEdit(r) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(r.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                        Text(Moneda.formatear(r.monto, "USD"), color = TikTokTextSecondary, fontSize = 12.sp)
+                        Text(
+                            text = r.nombre,
+                            color = TikTokTextPrimary,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 16.sp
+                        )
+                        Text(
+                            text = Moneda.formatear(r.monto, "USD"),
+                            color = TikTokTextSecondary,
+                            fontSize = 12.sp
+                        )
                         if (!r.activo) {
                             Spacer(Modifier.height(4.dp))
                             ChipEtiqueta("Inactivo", colorFondo = TikTokGrayLight, colorTexto = TikTokGray)
