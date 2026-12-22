@@ -1,151 +1,123 @@
 package cu.ashlydev.clientes.ui.agenda
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cu.ashlydev.clientes.data.local.entity.Cita
 import cu.ashlydev.clientes.data.local.entity.Cliente
-import cu.ashlydev.clientes.data.local.entity.Servicio
+import cu.ashlydev.clientes.data.local.entity.ListaEspera
 import cu.ashlydev.clientes.data.repository.CitaRepository
 import cu.ashlydev.clientes.data.repository.ClienteRepository
-import cu.ashlydev.clientes.data.repository.ServicioRepository
 import cu.ashlydev.clientes.notifications.ProgramadorRecordatorios
 import cu.ashlydev.clientes.util.Formatos
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import javax.inject.Inject
 
-data class CitaFormState(
-    val id: Long? = null,
-    val clienteId: Long? = null,
-    val servicioId: Long? = null,
-    val fechaInicio: Long = Formatos.inicioDelDia(System.currentTimeMillis()) + 10 * 60 * 60 * 1000L,
-    val duracionMin: Int = 60,
-    val notas: String = "",
-    val estado: String = "pendiente",
-    val clientes: List<Cliente> = emptyList(),
-    val servicios: List<Servicio> = emptyList(),
-    val guardando: Boolean = false,
-    val guardado: Boolean = false,
-    val error: String? = null
+data class CitaConCliente(
+    val cita: Cita,
+    val cliente: Cliente?
 )
 
+data class AgendaUiState(
+    val citasHoy: List<CitaConCliente> = emptyList(),
+    val citasMes: List<Cita> = emptyList(),
+    val espera: List<ListaEspera> = emptyList(),
+    val clientes: List<Cliente> = emptyList(),
+    val diaSeleccionado: Long = Formatos.inicioDelDia(System.currentTimeMillis()),
+    val mesActual: Long = Formatos.inicioDeMes(System.currentTimeMillis())
+)
+
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class CitaFormViewModel @Inject constructor(
+class AgendaViewModel @Inject constructor(
     private val citaRepo: CitaRepository,
     private val clienteRepo: ClienteRepository,
-    private val servicioRepo: ServicioRepository,
-    private val programador: ProgramadorRecordatorios,
-    savedStateHandle: SavedStateHandle
+    private val programador: ProgramadorRecordatorios
 ) : ViewModel() {
 
-    private val citaId: Long = savedStateHandle.get<String>("citaId")?.toLongOrNull() ?: 0L
-    private val clientePre: Long? = savedStateHandle.get<String>("clienteId")?.toLongOrNull()?.takeIf { it > 0 }
-    private val fechaPre: Long? = savedStateHandle.get<String>("fecha")?.toLongOrNull()
+    private val diaSeleccionado = MutableStateFlow(Formatos.inicioDelDia(System.currentTimeMillis()))
+    private val mesActual = MutableStateFlow(Formatos.inicioDeMes(System.currentTimeMillis()))
 
-    private val _state = MutableStateFlow(CitaFormState())
-    val state: StateFlow<CitaFormState> = _state.asStateFlow()
+    private val citasDelDia: StateFlow<List<Cita>> = diaSeleccionado
+        .flatMapLatest { d -> citaRepo.getEntre(Formatos.inicioDelDia(d), Formatos.finDelDia(d)) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    init {
-        viewModelScope.launch {
-            clienteRepo.getAll().collect { lista ->
-                _state.value = _state.value.copy(clientes = lista)
-            }
-        }
-        viewModelScope.launch {
-            servicioRepo.getServiciosActivos().collect { lista ->
-                _state.value = _state.value.copy(servicios = lista)
-            }
-        }
-        if (citaId > 0L) {
-            viewModelScope.launch {
-                citaRepo.getById(citaId)?.let { c ->
-                    _state.value = _state.value.copy(
-                        id = c.id,
-                        clienteId = c.clienteId,
-                        servicioId = c.servicioId,
-                        fechaInicio = c.fechaHoraInicio,
-                        duracionMin = c.duracionMin,
-                        notas = c.notas,
-                        estado = c.estado
-                    )
-                }
-            }
-        } else {
-            if (clientePre != null) _state.value = _state.value.copy(clienteId = clientePre)
-            if (fechaPre != null) _state.value = _state.value.copy(fechaInicio = fechaPre)
-        }
+    private val citasDelMes: StateFlow<List<Cita>> = mesActual
+        .flatMapLatest { m -> citaRepo.getEntre(Formatos.inicioDeMes(m), Formatos.finDeMes(m)) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val clientesFlow: StateFlow<List<Cliente>> = clienteRepo.getAll()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val esperaFlow: StateFlow<List<ListaEspera>> = citaRepo.getAllEspera()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val base = combine(citasDelDia, citasDelMes, clientesFlow) { citasDia, citasMes, clientes ->
+        Triple(citasDia, citasMes, clientes)
     }
 
-    fun setCliente(id: Long) { _state.value = _state.value.copy(clienteId = id) }
-
-    fun setServicio(id: Long) {
-        val s = _state.value.servicios.firstOrNull { it.id == id }
-        _state.value = _state.value.copy(
-            servicioId = id,
-            duracionMin = s?.duracionMin ?: _state.value.duracionMin
+    val uiState: StateFlow<AgendaUiState> = combine(base, esperaFlow, diaSeleccionado, mesActual) { (citasDia, citasMes, clientes), espera, dia, mes ->
+        val mapa = clientes.associateBy { it.id }
+        AgendaUiState(
+            citasHoy = citasDia.map { CitaConCliente(it, mapa[it.clienteId]) },
+            citasMes = citasMes,
+            espera = espera,
+            clientes = clientes,
+            diaSeleccionado = dia,
+            mesActual = mes
         )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), AgendaUiState())
+
+    fun seleccionarDia(ts: Long) { diaSeleccionado.value = Formatos.inicioDelDia(ts) }
+
+    fun irMesAnterior() {
+        val cal = Calendar.getInstance().apply { timeInMillis = mesActual.value; add(Calendar.MONTH, -1) }
+        mesActual.value = Formatos.inicioDeMes(cal.timeInMillis)
     }
 
-    fun setFecha(ts: Long) { _state.value = _state.value.copy(fechaInicio = ts) }
-
-    fun setHora(h: Int, m: Int) {
-        val cal = Calendar.getInstance().apply {
-            timeInMillis = _state.value.fechaInicio
-            set(Calendar.HOUR_OF_DAY, h)
-            set(Calendar.MINUTE, m)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        _state.value = _state.value.copy(fechaInicio = cal.timeInMillis)
+    fun irMesSiguiente() {
+        val cal = Calendar.getInstance().apply { timeInMillis = mesActual.value; add(Calendar.MONTH, 1) }
+        mesActual.value = Formatos.inicioDeMes(cal.timeInMillis)
     }
 
-    fun setDuracion(min: Int) { _state.value = _state.value.copy(duracionMin = min.coerceIn(15, 480)) }
-    fun setNotas(v: String) { _state.value = _state.value.copy(notas = v) }
-    fun setEstado(v: String) { _state.value = _state.value.copy(estado = v) }
+    fun irHoy() {
+        val hoy = System.currentTimeMillis()
+        diaSeleccionado.value = Formatos.inicioDelDia(hoy)
+        mesActual.value = Formatos.inicioDeMes(hoy)
+    }
 
-    fun guardar() {
-        val s = _state.value
-        if (s.clienteId == null) {
-            _state.value = s.copy(error = "Selecciona una clienta")
-            return
-        }
-        _state.value = s.copy(guardando = true, error = null)
+    fun actualizarEstado(cita: Cita, estado: String) {
         viewModelScope.launch {
-            val inicio = s.fechaInicio
-            val fin = inicio + s.duracionMin * 60_000L
-            val existentes = citaRepo.getEntreLista(inicio - 8 * 3600_000L, fin + 8 * 3600_000L)
-                .filter { it.id != s.id && it.estado != "cancelada" }
-            val solapa = existentes.any { c ->
-                val cInicio = c.fechaHoraInicio
-                val cFin = cInicio + c.duracionMin * 60_000L
-                inicio < cFin && fin > cInicio
+            citaRepo.actualizarEstado(cita.id, estado)
+            if (estado == "cancelada" || estado == "completada") {
+                programador.cancelarCita(cita.id)
             }
-            if (solapa) {
-                _state.value = _state.value.copy(guardando = false, error = "Se solapa con otra cita. Cambia la hora o duración.")
-                return@launch
-            }
-            val cita = Cita(
-                id = s.id ?: 0L,
-                clienteId = s.clienteId!!,
-                fechaHoraInicio = s.fechaInicio,
-                duracionMin = s.duracionMin,
-                servicioId = s.servicioId,
-                notas = s.notas.trim(),
-                estado = s.estado
-            )
-            val idFinal = if (s.id != null && s.id > 0) {
-                citaRepo.update(cita)
-                s.id!!
-            } else {
-                citaRepo.insert(cita)
-            }
-            programador.programarCita(cita.copy(id = idFinal))
-            _state.value = _state.value.copy(guardando = false, guardado = true)
         }
+    }
+
+    fun eliminarCita(cita: Cita) {
+        viewModelScope.launch {
+            programador.cancelarCita(cita.id)
+            citaRepo.delete(cita)
+        }
+    }
+
+    fun pasarDeEsperaAFormulario(item: ListaEspera, onNavegar: (Long) -> Unit) {
+        viewModelScope.launch {
+            citaRepo.deleteEspera(item)
+            onNavegar(item.clienteId)
+        }
+    }
+
+    fun eliminarEspera(item: ListaEspera) {
+        viewModelScope.launch { citaRepo.deleteEspera(item) }
     }
 }

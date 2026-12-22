@@ -3,7 +3,6 @@ package cu.ashlydev.clientes.ui.caja
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,10 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Tab
@@ -28,6 +27,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,13 +36,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import cu.ashlydev.clientes.data.local.entity.Promocion
+import cu.ashlydev.clientes.data.local.entity.Variante
 import cu.ashlydev.clientes.ui.components.BotonPrincipal
 import cu.ashlydev.clientes.ui.components.CampoTexto
 import cu.ashlydev.clientes.ui.components.ChipEtiqueta
@@ -74,12 +74,7 @@ fun CajaScreen(
     ) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             Spacer(Modifier.height(16.dp))
-            Text(
-                text = "Caja",
-                color = TikTokTextPrimary,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Text("Caja", color = TikTokTextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.height(10.dp))
         TabRow(
@@ -128,41 +123,73 @@ private fun CobrarTab(viewModel: CajaViewModel) {
     var mostrarRecargos by remember { mutableStateOf(false) }
     var mostrarPromos by remember { mutableStateOf(false) }
     var mostrarRecibo by remember { mutableStateOf(false) }
+    var mensajeRecibo by remember { mutableStateOf("") }
+
+    // Modal de variantes
+    if (state.servicioParaVariante != null && state.variantesParaServicio.isNotEmpty()) {
+        AlertDialog(
+            onDismissRequest = { viewModel.cancelarVariante() },
+            title = { Text("Elige variante", color = TikTokTextPrimary) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(state.servicioParaVariante?.nombre ?: "", color = TikTokTextSecondary, fontSize = 13.sp)
+                    // Opción sin variante
+                    TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { viewModel.confirmarVariante(null) }) {
+                        Text(
+                            text = "Sin variante — ${Moneda.formatear(state.servicioParaVariante?.precioBase ?: 0.0, moneda)}",
+                            color = TikTokTextPrimary,
+                            fontSize = 14.sp
+                        )
+                    }
+                    state.variantesParaServicio.forEach { v ->
+                        TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { viewModel.confirmarVariante(v) }) {
+                            Row {
+                                Text(
+                                    text = v.nombre,
+                                    color = TikTokTextPrimary,
+                                    fontSize = 14.sp,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Text(
+                                    text = "+${Moneda.formatear(v.precioExtra, moneda)}",
+                                    color = TikTokPink,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.cancelarVariante() }) {
+                    Text("Cancelar", color = TikTokTextSecondary)
+                }
+            },
+            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        )
+    }
 
     if (state.guardado && state.pagoGuardadoId != null && !mostrarRecibo) {
-        // Éxito: ofrecer generar recibo o cerrar
         Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(TikTokBackground)
-                .padding(16.dp),
+            modifier = Modifier.fillMaxSize().background(TikTokBackground).padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "¡Pago registrado!",
-                    color = TikTokTextPrimary,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Total: ${Moneda.formatear(state.total, moneda)}",
-                    color = TikTokCyan,
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.Bold
-                )
+                Text("¡Pago registrado!", color = TikTokTextPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text("Total: ${Moneda.formatear(state.total, moneda)}", color = TikTokCyan, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 if (state.montoDeuda > 0) {
-                    Text(
-                        text = "Deuda pendiente: ${Moneda.formatear(state.montoDeuda, moneda)}",
-                        color = TikTokPink,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    Text("Deuda pendiente: ${Moneda.formatear(state.montoDeuda, moneda)}", color = TikTokPink, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     BotonPrincipal(
-                        texto = "Compartir recibo",
-                        onClick = { mostrarRecibo = true },
+                        texto = "Vista previa recibo",
+                        onClick = {
+                            viewModel.generarMensajeRecibo(state.pagoGuardadoId!!) { msg ->
+                                mensajeRecibo = msg
+                                mostrarRecibo = true
+                            }
+                        },
                         modifier = Modifier.weight(1f)
                     )
                     BotonPrincipal(
@@ -174,44 +201,50 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                 }
             }
         }
-    } else if (mostrarRecibo && state.pagoGuardadoId != null) {
-        // Compartir recibo por WhatsApp
-        viewModel.generarMensajeRecibo(state.pagoGuardadoId!!) { mensaje ->
-            val cliente = state.clientes.firstOrNull { it.id == state.clienteId }
-            val telefono = cliente?.telefono?.replace(Regex("[^0-9+]"), "") ?: ""
-            val url = if (telefono.isNotEmpty()) {
-                "https://wa.me/$telefono?text=${Uri.encode(mensaje)}"
-            } else {
-                "https://wa.me/?text=${Uri.encode(mensaje)}"
-            }
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            context.startActivity(intent)
-        }
-        Box(
+    } else if (mostrarRecibo) {
+        // Vista previa del recibo
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(TikTokBackground)
                 .padding(16.dp),
-            contentAlignment = Alignment.Center
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(
-                    text = "Recibo listo",
-                    color = TikTokTextPrimary,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold
-                )
-                Text(
-                    text = "Se abrió WhatsApp con el recibo. Puedes editarlo antes de enviar.",
-                    color = TikTokTextSecondary,
-                    fontSize = 13.sp
+            Text("Vista previa del recibo", color = TikTokTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            TarjetaTikTok(Modifier.fillMaxWidth().weight(1f)) {
+                androidx.compose.foundation.rememberScrollState().let { scroll ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .androidx.compose.foundation.verticalScroll(scroll)
+                    ) {
+                        Text(mensajeRecibo, color = TikTokTextPrimary, fontSize = 13.sp)
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BotonPrincipal(
+                    texto = "Enviar por WhatsApp",
+                    onClick = {
+                        val cliente = state.clientes.firstOrNull { it.id == state.clienteId }
+                        val telefono = cliente?.telefono?.replace(Regex("[^0-9+]"), "") ?: ""
+                        val url = if (telefono.isNotEmpty()) {
+                            "https://wa.me/$telefono?text=${Uri.encode(mensajeRecibo)}"
+                        } else {
+                            "https://wa.me/?text=${Uri.encode(mensajeRecibo)}"
+                        }
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    },
+                    modifier = Modifier.weight(1f)
                 )
                 BotonPrincipal(
-                    texto = "Nuevo cobro",
+                    texto = "Cerrar",
                     onClick = {
                         mostrarRecibo = false
                         viewModel.resetFormulario()
-                    }
+                    },
+                    modifier = Modifier.weight(1f),
+                    color = TikTokGray
                 )
             }
         }
@@ -221,7 +254,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxSize()
         ) {
-            // Cliente
             item {
                 Text("Clienta *", color = TikTokTextSecondary, fontSize = 12.sp)
                 Spacer(Modifier.height(4.dp))
@@ -253,7 +285,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                 }
             }
 
-            // Servicios
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChipEtiqueta("+ Servicio", onClick = { mostrarServicios = !mostrarServicios })
@@ -268,14 +299,10 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         state.servicios.forEach { s ->
                             TarjetaTikTok(Modifier.fillMaxWidth(), onClick = {
-                                viewModel.agregarServicio(s)
+                                viewModel.solicitarServicio(s)
                                 mostrarServicios = false
                             }) {
-                                Text(
-                                    text = "${s.nombre} — ${Moneda.formatear(s.precioBase, moneda)}",
-                                    color = TikTokTextPrimary,
-                                    fontSize = 14.sp
-                                )
+                                Text("${s.nombre} — ${Moneda.formatear(s.precioBase, moneda)}", color = TikTokTextPrimary, fontSize = 14.sp)
                             }
                         }
                     }
@@ -290,11 +317,7 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                                 viewModel.agregarCombo(c)
                                 mostrarCombos = false
                             }) {
-                                Text(
-                                    text = "${c.nombre} — ${Moneda.formatear(c.precio, moneda)}",
-                                    color = TikTokTextPrimary,
-                                    fontSize = 14.sp
-                                )
+                                Text("${c.nombre} — ${Moneda.formatear(c.precio, moneda)}", color = TikTokTextPrimary, fontSize = 14.sp)
                             }
                         }
                     }
@@ -315,11 +338,7 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                                         fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Normal,
                                         modifier = Modifier.weight(1f)
                                     )
-                                    Text(
-                                        text = "+${Moneda.formatear(r.monto, moneda)}",
-                                        color = TikTokTextSecondary,
-                                        fontSize = 13.sp
-                                    )
+                                    Text("+${Moneda.formatear(r.monto, moneda)}", color = TikTokTextSecondary, fontSize = 13.sp)
                                 }
                             }
                         }
@@ -359,7 +378,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                 }
             }
 
-            // Líneas del carrito
             if (state.lineas.isNotEmpty()) {
                 item {
                     Spacer(Modifier.height(4.dp))
@@ -381,7 +399,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                 }
             }
 
-            // Resumen
             if (state.lineas.isNotEmpty()) {
                 item {
                     TarjetaTikTok(Modifier.fillMaxWidth()) {
@@ -405,7 +422,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                 }
             }
 
-            // Método de pago + pagado
             if (state.lineas.isNotEmpty()) {
                 item {
                     Text("Método de pago", color = TikTokTextSecondary, fontSize = 12.sp)

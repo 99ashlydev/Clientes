@@ -40,7 +40,10 @@ fun GastoFormScreen(
             .fillMaxSize()
             .background(TikTokBackground)
     ) {
-        PantallaHeader(titulo = "Nuevo gasto", onBack = onBack)
+        PantallaHeader(
+            titulo = if (state.id != null) "Editar gasto" else "Nuevo gasto",
+            onBack = onBack
+        )
         Column(
             modifier = Modifier
                 .weight(1f)

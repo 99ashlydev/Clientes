@@ -43,10 +43,17 @@ sealed class Route(val route: String, val label: String) {
     data object Finanzas : Route("finanzas", "Finanzas")
     data object Inventario : Route("inventario", "Inventario")
     data object Ajustes : Route("ajustes", "Ajustes")
-    data object GastoForm : Route("gasto_form", "Nuevo gasto")
+    data object Deudas : Route("deudas", "Deudas")
+    data object GastoForm : Route("gasto_form?gastoId={gastoId}", "Nuevo gasto") {
+        fun crear() = "gasto_form"
+        fun editar(id: Long) = "gasto_form?gastoId=$id"
+    }
     data object MaterialForm : Route("material_form?materialId={materialId}", "Formulario material") {
         fun crear() = "material_form"
         fun editar(id: Long) = "material_form?materialId=$id"
+    }
+    data object EditarPago : Route("editar_pago/{pagoId}", "Editar pago") {
+        fun forId(id: Long) = "editar_pago/$id"
     }
 }
 

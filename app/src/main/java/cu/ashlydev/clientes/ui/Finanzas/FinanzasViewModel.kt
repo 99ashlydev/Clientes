@@ -3,7 +3,6 @@ package cu.ashlydev.clientes.ui.finanzas
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cu.ashlydev.clientes.data.local.entity.Gasto
-import cu.ashlydev.clientes.data.local.entity.Pago
 import cu.ashlydev.clientes.data.local.entity.PagoDetalle
 import cu.ashlydev.clientes.data.prefs.AjustesStore
 import cu.ashlydev.clientes.data.repository.ClienteRepository
@@ -15,22 +14,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-data class ServicioRentable(
-    val nombre: String,
-    val cantidad: Int,
-    val ingresos: Double
-)
-
-data class ClientaTop(
-    val clienteId: Long,
-    val nombre: String,
-    val gastado: Double,
-    val cantidadPagos: Int
-)
+data class ServicioRentable(val nombre: String, val cantidad: Int, val ingresos: Double)
+data class ClientaTop(val clienteId: Long, val nombre: String, val gastado: Double, val cantidadPagos: Int)
 
 data class FinanzasUiState(
     val periodo: String = "mes",
@@ -76,13 +66,11 @@ class FinanzasViewModel @Inject constructor(
         viewModelScope.launch {
             val pagos = pagoRepo.getEntreLista(desde, hasta)
             val totalGastos = gastoRepo.totalEntre(desde, hasta)
-            val gastosLista = gastoRepo.getEntre(desde, hasta)
-                .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+            val gastos = gastoRepo.getEntre(desde, hasta).first()
 
             val ingresos = pagos.sumOf { it.total }
             val cantidad = pagos.size
 
-            // Servicios más rentables
             val detalles = mutableListOf<PagoDetalle>()
             pagos.forEach { p -> detalles.addAll(pagoRepo.getDetalle(p.id)) }
             val agrupado = detalles.groupBy { it.nombre }
@@ -94,12 +82,7 @@ class FinanzasViewModel @Inject constructor(
                 )
             }.sortedByDescending { it.ingresos }.take(10)
 
-            // Clientas que más gastan
-            val clientes = clienteRepo.getAll().let {
-                var lista = emptyList<cu.ashlydev.clientes.data.local.entity.Cliente>()
-                it.collect { l -> lista = l }
-                lista
-            }
+            val clientes = clienteRepo.getAll().first()
             val porCliente = pagos.groupBy { it.clienteId }
             val top = porCliente.map { (cid, lista) ->
                 ClientaTop(
@@ -109,10 +92,6 @@ class FinanzasViewModel @Inject constructor(
                     cantidadPagos = lista.size
                 )
             }.sortedByDescending { it.gastado }.take(10)
-
-            // Gastos (lista del periodo)
-            val gastos = mutableListOf<Gasto>()
-            gastoRepo.getEntre(desde, hasta).collect { gastos.clear(); gastos.addAll(it) }
 
             _state.value = FinanzasUiState(
                 periodo = periodo,

@@ -109,7 +109,12 @@ fun FinanzasScreen(
 
         when (tabIndex) {
             0 -> ResumenTab(state, moneda)
-            1 -> GastosTab(state, moneda, onNuevoGasto = { navController.navigate("gasto_form") }, onEliminar = { viewModel.eliminarGasto(it) })
+            1 -> GastosTab(
+                state, moneda,
+                onNuevoGasto = { navController.navigate("gasto_form") },
+                onEditar = { g -> navController.navigate("gasto_form?gastoId=${g.id}") },
+                onEliminar = { viewModel.eliminarGasto(it) }
+            )
             2 -> TopTab(state, moneda)
         }
     }
@@ -126,12 +131,7 @@ private fun ResumenTab(state: FinanzasUiState, moneda: String) {
             TarjetaTikTok(Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Ingresos", color = TikTokTextSecondary, fontSize = 12.sp)
-                    Text(
-                        text = Moneda.formatear(state.ingresos, moneda),
-                        color = TikTokCyan,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text(Moneda.formatear(state.ingresos, moneda), color = TikTokCyan, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -139,12 +139,7 @@ private fun ResumenTab(state: FinanzasUiState, moneda: String) {
             TarjetaTikTok(Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("Gastos", color = TikTokTextSecondary, fontSize = 12.sp)
-                    Text(
-                        text = Moneda.formatear(state.gastos, moneda),
-                        color = TikTokPink,
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text(Moneda.formatear(state.gastos, moneda), color = TikTokPink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -177,6 +172,7 @@ private fun GastosTab(
     state: FinanzasUiState,
     moneda: String,
     onNuevoGasto: () -> Unit,
+    onEditar: (cu.ashlydev.clientes.data.local.entity.Gasto) -> Unit,
     onEliminar: (cu.ashlydev.clientes.data.local.entity.Gasto) -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -192,7 +188,7 @@ private fun GastosTab(
                 modifier = Modifier.fillMaxSize()
             ) {
                 items(state.listaGastos, key = { it.id }) { g ->
-                    TarjetaTikTok(Modifier.fillMaxWidth()) {
+                    TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { onEditar(g) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(g.concepto, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
@@ -226,12 +222,7 @@ private fun TopTab(state: FinanzasUiState, moneda: String) {
         modifier = Modifier.fillMaxSize()
     ) {
         item {
-            Text(
-                text = "Servicios más rentables",
-                color = TikTokTextPrimary,
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
-            )
+            Text("Servicios más rentables", color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
         if (state.serviciosRentables.isEmpty()) {
             item { Text("Aún no hay datos", color = TikTokTextSecondary, fontSize = 13.sp) }
@@ -243,12 +234,7 @@ private fun TopTab(state: FinanzasUiState, moneda: String) {
                             Text(s.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                             Text("${s.cantidad} veces", color = TikTokTextSecondary, fontSize = 12.sp)
                         }
-                        Text(
-                            text = Moneda.formatear(s.ingresos, moneda),
-                            color = TikTokCyan,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
+                        Text(Moneda.formatear(s.ingresos, moneda), color = TikTokCyan, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
             }
@@ -256,12 +242,7 @@ private fun TopTab(state: FinanzasUiState, moneda: String) {
 
         item {
             Spacer(Modifier.height(6.dp))
-            Text(
-                text = "Clientas que más gastan",
-                color = TikTokTextPrimary,
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
-            )
+            Text("Clientas que más gastan", color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         }
         if (state.clientasTop.isEmpty()) {
             item { Text("Aún no hay datos", color = TikTokTextSecondary, fontSize = 13.sp) }
@@ -273,12 +254,7 @@ private fun TopTab(state: FinanzasUiState, moneda: String) {
                             Text(c.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                             Text("${c.cantidadPagos} pagos", color = TikTokTextSecondary, fontSize = 12.sp)
                         }
-                        Text(
-                            text = Moneda.formatear(c.gastado, moneda),
-                            color = TikTokPink,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 15.sp
-                        )
+                        Text(Moneda.formatear(c.gastado, moneda), color = TikTokPink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     }
                 }
             }

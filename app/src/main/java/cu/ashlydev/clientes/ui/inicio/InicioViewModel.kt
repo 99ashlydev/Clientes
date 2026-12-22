@@ -5,19 +5,18 @@ import androidx.lifecycle.viewModelScope
 import cu.ashlydev.clientes.data.local.entity.Cita
 import cu.ashlydev.clientes.data.local.entity.Cliente
 import cu.ashlydev.clientes.data.prefs.AjustesStore
-import cu.ashlydev.clientes.data.repository.ClienteRepository
 import cu.ashlydev.clientes.data.repository.CitaRepository
+import cu.ashlydev.clientes.data.repository.ClienteRepository
 import cu.ashlydev.clientes.data.repository.GastoRepository
 import cu.ashlydev.clientes.data.repository.PagoRepository
 import cu.ashlydev.clientes.util.Formatos
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class CitaHoy(
@@ -39,59 +38,61 @@ data class InicioUiState(
     val cargando: Boolean = true
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class InicioViewModel @Inject constructor(
-    private val citaRepo: CitaRepository,
-    private val clienteRepo: ClienteRepository,
-    private val pagoRepo: PagoRepository,
-    private val gastoRepo: GastoRepository,
-    private val ajustes: AjustesStore
+    citaRepo: CitaRepository,
+    clienteRepo: ClienteRepository,
+    pagoRepo: PagoRepository,
+    gastoRepo: GastoRepository,
+    ajustes: AjustesStore
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(InicioUiState())
-    val state: StateFlow<InicioUiState> = _state.asStateFlow()
+    private val ahora = System.currentTimeMillis()
+    private val inicioHoy = Formatos.inicioDelDia(ahora)
+    private val finHoy = Formatos.finDelDia(ahora)
+    private val inicioMes = Formatos.inicioDeMes(ahora)
+    private val finSemanaRelleno = Formatos.sumarDias(ahora, 7)
 
-    val moneda: StateFlow<String> = ajustes.moneda
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "USD")
+    private val citasFlow = citaRepo.getEntre(inicioHoy, finHoy)
+    private val clientesFlow = clienteRepo.getAll()
+    private val pagosHoyFlow = pagoRepo.getEntre(inicioHoy, finHoy)
+    private val pagosMesFlow = pagoRepo.getEntre(inicioMes, ahora)
+    private val gastosMesFlow = gastoRepo.getEntre(inicioMes, ahora)
+    private val deudasFlow = pagoRepo.getConDeuda()
+    private val rellenosFlow = clienteRepo.getRellenosEntre(ahora, finSemanaRelleno)
+    private val atrasadosFlow = clienteRepo.getRellenosAtrasados(ahora)
+    private val nombreFlow = ajustes.nombreNegocio
 
-    init { cargar() }
-
-    fun cargar() {
-        viewModelScope.launch {
-            val ahora = System.currentTimeMillis()
-            val inicioHoy = Formatos.inicioDelDia(ahora)
-            val finHoy = Formatos.finDelDia(ahora)
-            val inicioMes = Formatos.inicioDeMes(ahora)
-
-            val citas = citaRepo.getEntreLista(inicioHoy, finHoy)
-            val clientes = clienteRepo.getAll().first()
-            val mapa = clientes.associateBy { it.id }
-
-            val ingresosHoy = pagoRepo.totalEntre(inicioHoy, finHoy)
-            val ingresosMes = pagoRepo.totalEntre(inicioMes, ahora)
-            val gastosMes = gastoRepo.totalEntre(inicioMes, ahora)
-
-            val rellenosSemana = clienteRepo.getRellenosEntre(ahora, Formatos.sumarDias(ahora, 7)).first()
-            val rellenosAtrasados = clienteRepo.getRellenosAtrasados(ahora).first()
-
-            val deudas = pagoRepo.getConDeuda().first().sumOf { it.montoDeuda }
-            val activas = clientes.count { it.activa }
-
-            val nombre = ajustes.nombreNegocio.first()
-
-            _state.value = InicioUiState(
-                citasHoy = citas.map { CitaHoy(it, mapa[it.clienteId]) },
-                ingresosHoy = ingresosHoy,
-                ingresosMes = ingresosMes,
-                gastosMes = gastosMes,
-                gananciaMes = ingresosMes - gastosMes,
-                rellenosPendientes = rellenosSemana.size,
-                rellenosAtrasados = rellenosAtrasados.size,
-                deudasPendientes = deudas,
-                clientasActivas = activas,
-                nombreNegocio = nombre,
-                cargando = false
-            )
-        }
+    private val base1 = combine(citasFlow, clientesFlow, pagosHoyFlow) { citas, clientes, pagosHoy ->
+        Triple(citas, clientes, pagosHoy)
     }
+    private val base2 = combine(pagosMesFlow, gastosMesFlow, deudasFlow) { pagosMes, gastosMes, deudas ->
+        Triple(pagosMes, gastosMes, deudas)
+    }
+    private val base3 = combine(rellenosFlow, atrasadosFlow, nombreFlow) { rellenos, atrasados, nombre ->
+        Triple(rellenos, atrasados, nombre)
+    }
+
+    val state: StateFlow<InicioUiState> = combine(base1, base2, base3) { (citas, clientes, pagosHoy), (pagosMes, gastosMes, deudas), (rellenos, atrasados, nombre) ->
+        val mapa = clientes.associateBy { it.id }
+        val ingresosHoy = pagosHoy.sumOf { it.total }
+        val ingresosMes = pagosMes.sumOf { it.total }
+        val gastosTotal = gastosMes.sumOf { it.monto }
+        val deudaTotal = deudas.sumOf { it.montoDeuda }
+
+        InicioUiState(
+            citasHoy = citas.map { CitaHoy(it, mapa[it.clienteId]) },
+            ingresosHoy = ingresosHoy,
+            ingresosMes = ingresosMes,
+            gastosMes = gastosTotal,
+            gananciaMes = ingresosMes - gastosTotal,
+            rellenosPendientes = rellenos.size,
+            rellenosAtrasados = atrasados.size,
+            deudasPendientes = deudaTotal,
+            clientasActivas = clientes.count { it.activa },
+            nombreNegocio = nombre,
+            cargando = false
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), InicioUiState())
 }

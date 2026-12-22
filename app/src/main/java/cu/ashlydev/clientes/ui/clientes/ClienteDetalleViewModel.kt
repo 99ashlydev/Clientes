@@ -4,11 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cu.ashlydev.clientes.data.local.entity.Cliente
+import cu.ashlydev.clientes.data.local.entity.ListaEspera
 import cu.ashlydev.clientes.data.local.entity.Pago
 import cu.ashlydev.clientes.data.repository.CitaRepository
 import cu.ashlydev.clientes.data.repository.ClienteRepository
 import cu.ashlydev.clientes.data.repository.PagoRepository
-import cu.ashlydev.clientes.data.local.entity.ListaEspera
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -58,6 +58,14 @@ class ClienteDetalleViewModel @Inject constructor(
     fun agregarAEspera(notas: String) {
         viewModelScope.launch {
             citaRepo.insertEspera(ListaEspera(clienteId = clienteId, notas = notas.trim()))
+        }
+    }
+
+    fun actualizarFechaRelleno(nuevaFecha: Long) {
+        viewModelScope.launch {
+            state.value.cliente?.let { c ->
+                clienteRepo.update(c.copy(fechaProximoRelleno = nuevaFecha))
+            }
         }
     }
 }

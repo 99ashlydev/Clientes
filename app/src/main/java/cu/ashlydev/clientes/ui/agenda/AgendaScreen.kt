@@ -98,13 +98,19 @@ fun AgendaScreen(
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f)
                     )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChipEtiqueta(
                         texto = "Rellenos",
                         onClick = { navController.navigate("rellenos") },
                         colorFondo = TikTokCyan.copy(alpha = 0.2f),
                         colorTexto = TikTokCyan
                     )
-                    Spacer(Modifier.width(6.dp))
+                    ChipEtiqueta(
+                        texto = "+ A espera",
+                        onClick = { navController.navigate("espera_form") }
+                    )
                     ChipEtiqueta(
                         texto = if (modoCalendario) "Calendario" else "Vista hoy",
                         onClick = { modoCalendario = !modoCalendario }
@@ -131,12 +137,7 @@ fun AgendaScreen(
 
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(10.dp))
-                Text(
-                    text = tituloDia,
-                    color = TikTokTextPrimary,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp
-                )
+                Text(tituloDia, color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.height(6.dp))
             }
 
@@ -227,7 +228,6 @@ private fun CalendarioMensual(
     val cal = Calendar.getInstance().apply { timeInMillis = mesActual }
     val nombreMes = String.format("%tB %tY", cal, cal)
     val diasConCitas = citasMes.map { Formatos.inicioDelDia(it.fechaHoraInicio) }.toSet()
-
     val primerDia = Calendar.getInstance().apply {
         timeInMillis = mesActual
         set(Calendar.DAY_OF_MONTH, 1)
@@ -354,20 +354,9 @@ private fun TarjetaCita(
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        text = item.cliente?.nombre ?: "Cliente #${c.clienteId}",
-                        color = TikTokTextPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
-                    Text(
-                        text = "${Formatos.hora(c.fechaHoraInicio)} · ${c.duracionMin} min",
-                        color = TikTokTextSecondary,
-                        fontSize = 13.sp
-                    )
-                    if (c.notas.isNotBlank()) {
-                        Text(c.notas, color = TikTokTextSecondary, fontSize = 12.sp)
-                    }
+                    Text(item.cliente?.nombre ?: "Cliente #${c.clienteId}", color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Text("${Formatos.hora(c.fechaHoraInicio)} · ${c.duracionMin} min", color = TikTokTextSecondary, fontSize = 13.sp)
+                    if (c.notas.isNotBlank()) Text(c.notas, color = TikTokTextSecondary, fontSize = 12.sp)
                 }
                 ChipEtiqueta(
                     texto = c.estado.uppercase(),

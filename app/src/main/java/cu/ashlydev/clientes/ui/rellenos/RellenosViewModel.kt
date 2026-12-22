@@ -7,6 +7,7 @@ import cu.ashlydev.clientes.data.prefs.AjustesStore
 import cu.ashlydev.clientes.data.repository.ClienteRepository
 import cu.ashlydev.clientes.util.Formatos
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -19,7 +20,8 @@ data class RellenosUiState(
     val atrasados: List<Cliente> = emptyList(),
     val estaSemana: List<Cliente> = emptyList(),
     val proximos: List<Cliente> = emptyList(),
-    val mensajePlantilla: String = ""
+    val mensajePlantilla: String = "",
+    val nombreNegocio: String = "Clientes"
 )
 
 @HiltViewModel
@@ -28,12 +30,14 @@ class RellenosViewModel @Inject constructor(
     private val ajustes: AjustesStore
 ) : ViewModel() {
 
-    private val _plantilla = kotlinx.coroutines.flow.MutableStateFlow("")
+    private val _plantilla = MutableStateFlow("")
+    private val _nombreNegocio = MutableStateFlow("Clientes")
 
     val uiState: StateFlow<RellenosUiState> = combine(
         clienteRepo.getAll(),
-        _plantilla
-    ) { todos, plantilla ->
+        _plantilla,
+        _nombreNegocio
+    ) { todos, plantilla, negocio ->
         val ahora = System.currentTimeMillis()
         val conRelleno = todos.filter { it.fechaProximoRelleno != null }
         val atrasados = conRelleno.filter { it.fechaProximoRelleno!! < ahora }
@@ -50,27 +54,25 @@ class RellenosViewModel @Inject constructor(
             atrasados = atrasados,
             estaSemana = semana,
             proximos = proximos,
-            mensajePlantilla = plantilla
+            mensajePlantilla = plantilla,
+            nombreNegocio = negocio
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), RellenosUiState())
 
     init {
         viewModelScope.launch {
-            val plantilla = ajustes.plantillaWhatsApp.first()
-            _plantilla.value = plantilla
+            _plantilla.value = ajustes.plantillaWhatsApp.first()
+            _nombreNegocio.value = ajustes.nombreNegocio.first()
         }
     }
 
     fun generarMensajeRelleno(cliente: Cliente): String {
         val plantilla = _plantilla.value.ifBlank {
-            "Hola {nombre} ðŸ’…, ya es hora de tu relleno. Tu Ãºltima cita fue el {fecha}. Â¿Te agendo? â€” {negocio}"
+            "Hola {nombre} , ya es hora de tu relleno. Tu última cita fue el {fecha}. ¿Te agendo? — {negocio}"
         }
-        val nombreNegocio = runCatching {
-            kotlinx.coroutines.runBlocking { ajustes.nombreNegocio.first() }
-        }.getOrDefault("Clientes")
         return plantilla
             .replace("{nombre}", cliente.nombre)
             .replace("{fecha}", Formatos.fecha(cliente.fechaUltimoServicio))
-            .replace("{negocio}", nombreNegocio)
+            .replace("{negocio}", _nombreNegocio.value)
     }
 }

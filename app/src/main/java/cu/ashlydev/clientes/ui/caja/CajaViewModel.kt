@@ -12,6 +12,7 @@ import cu.ashlydev.clientes.data.local.entity.Servicio
 import cu.ashlydev.clientes.data.local.entity.Variante
 import cu.ashlydev.clientes.data.prefs.AjustesStore
 import cu.ashlydev.clientes.data.repository.ClienteRepository
+import cu.ashlydev.clientes.data.repository.MaterialRepository
 import cu.ashlydev.clientes.data.repository.PagoRepository
 import cu.ashlydev.clientes.data.repository.ServicioRepository
 import cu.ashlydev.clientes.util.Formatos
@@ -57,7 +58,10 @@ data class CajaUiState(
     val guardando: Boolean = false,
     val guardado: Boolean = false,
     val pagoGuardadoId: Long? = null,
-    val error: String? = null
+    val error: String? = null,
+    // Variantes del servicio seleccionado (para el modal)
+    val variantesParaServicio: List<Variante> = emptyList(),
+    val servicioParaVariante: Servicio? = null
 )
 
 @HiltViewModel
@@ -65,6 +69,7 @@ class CajaViewModel @Inject constructor(
     private val clienteRepo: ClienteRepository,
     private val servicioRepo: ServicioRepository,
     private val pagoRepo: PagoRepository,
+    private val materialRepo: MaterialRepository,
     private val ajustes: AjustesStore
 ) : ViewModel() {
 
@@ -76,59 +81,69 @@ class CajaViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            clienteRepo.getAll().collect { lista ->
-                _state.value = _state.value.copy(clientes = lista)
-            }
+            clienteRepo.getAll().collect { lista -> _state.value = _state.value.copy(clientes = lista) }
         }
         viewModelScope.launch {
-            servicioRepo.getServiciosActivos().collect { lista ->
-                _state.value = _state.value.copy(servicios = lista)
-            }
+            servicioRepo.getServiciosActivos().collect { lista -> _state.value = _state.value.copy(servicios = lista) }
         }
         viewModelScope.launch {
-            servicioRepo.getCombosActivos().collect { lista ->
-                _state.value = _state.value.copy(combos = lista)
-            }
+            servicioRepo.getCombosActivos().collect { lista -> _state.value = _state.value.copy(combos = lista) }
         }
         viewModelScope.launch {
-            servicioRepo.getPromocionesActivas().collect { lista ->
-                _state.value = _state.value.copy(promociones = lista)
-            }
+            servicioRepo.getPromocionesActivas().collect { lista -> _state.value = _state.value.copy(promociones = lista) }
         }
         viewModelScope.launch {
-            servicioRepo.getRecargosActivos().collect { lista ->
-                _state.value = _state.value.copy(recargos = lista)
-            }
+            servicioRepo.getRecargosActivos().collect { lista -> _state.value = _state.value.copy(recargos = lista) }
         }
     }
 
     fun setCliente(id: Long) { _state.value = _state.value.copy(clienteId = id) }
 
-    fun agregarServicio(s: Servicio) {
-        val lineas = _state.value.lineas + LineaCobro(
-            servicioId = s.id,
-            nombre = s.nombre,
-            precio = s.precioBase
-        )
-        recalcular(_state.value.copy(lineas = lineas))
+    // Ahora: al agregar un servicio, si tiene variantes, se abre el modal para elegir
+    fun solicitarServicio(s: Servicio) {
+        viewModelScope.launch {
+            val variantes = servicioRepo.getVariantesDeServicioList(s.id).filter { it.activa }
+            if (variantes.isEmpty()) {
+                agregarServicioDirecto(s, null)
+            } else {
+                _state.value = _state.value.copy(
+                    variantesParaServicio = variantes,
+                    servicioParaVariante = s
+                )
+            }
+        }
     }
 
-    fun agregarServicioConVariante(s: Servicio, v: Variante) {
+    fun confirmarVariante(v: Variante?) {
+        val s = _state.value.servicioParaVariante ?: return
+        agregarServicioDirecto(s, v)
+        _state.value = _state.value.copy(
+            variantesParaServicio = emptyList(),
+            servicioParaVariante = null
+        )
+    }
+
+    fun cancelarVariante() {
+        _state.value = _state.value.copy(
+            variantesParaServicio = emptyList(),
+            servicioParaVariante = null
+        )
+    }
+
+    private fun agregarServicioDirecto(s: Servicio, v: Variante?) {
+        val nombre = if (v != null) "${s.nombre} · ${v.nombre}" else s.nombre
+        val precio = s.precioBase + (v?.precioExtra ?: 0.0)
         val lineas = _state.value.lineas + LineaCobro(
             servicioId = s.id,
-            varianteId = v.id,
-            nombre = "${s.nombre} · ${v.nombre}",
-            precio = s.precioBase + v.precioExtra
+            varianteId = v?.id,
+            nombre = nombre,
+            precio = precio
         )
         recalcular(_state.value.copy(lineas = lineas))
     }
 
     fun agregarCombo(c: Combo) {
-        val lineas = _state.value.lineas + LineaCobro(
-            comboId = c.id,
-            nombre = c.nombre,
-            precio = c.precio
-        )
+        val lineas = _state.value.lineas + LineaCobro(comboId = c.id, nombre = c.nombre, precio = c.precio)
         recalcular(_state.value.copy(lineas = lineas))
     }
 
@@ -147,9 +162,7 @@ class CajaViewModel @Inject constructor(
         recalcular(_state.value.copy(recargosSeleccionados = actuales))
     }
 
-    fun setPromocion(p: Promocion?) {
-        recalcular(_state.value.copy(promocionSeleccionada = p))
-    }
+    fun setPromocion(p: Promocion?) { recalcular(_state.value.copy(promocionSeleccionada = p)) }
 
     fun setPropina(v: String) {
         val d = v.toDoubleOrNull() ?: 0.0
@@ -241,6 +254,10 @@ class CajaViewModel @Inject constructor(
                         cantidad = l.cantidad
                     )
                 )
+                // Consumo automático de inventario si el servicio tiene nota con materiales
+                if (l.servicioId != null) {
+                    consumirMaterialesDeServicio(l.servicioId)
+                }
             }
 
             // Actualizar fecha de último servicio y próximo relleno
@@ -260,10 +277,30 @@ class CajaViewModel @Inject constructor(
         }
     }
 
-    private fun calcularDiasRelleno(s: CajaUiState, fallback: Int): Int {
-        val primero = s.servicios.firstOrNull { serv ->
-            s.lineas.any { it.servicioId == serv.id }
+    /**
+     * Consumo automático de inventario:
+     * El servicio tiene `notas` con formato "materialId:cantidad, materialId:cantidad"
+     * Ejemplo: "1:2.5, 3:1" → consume 2.5 del material 1 y 1 del material 3
+     */
+    private suspend fun consumirMaterialesDeServicio(servicioId: Long) {
+        val servicio = servicioRepo.getServicioById(servicioId) ?: return
+        val notas = servicio.notas.trim()
+        if (!notas.contains(":")) return
+        val partes = notas.split(",")
+        for (p in partes) {
+            val kv = p.split(":")
+            if (kv.size == 2) {
+                val matId = kv[0].trim().toLongOrNull() ?: continue
+                val cant = kv[1].trim().toDoubleOrNull() ?: continue
+                val material = materialRepo.getById(matId) ?: continue
+                val nuevaCant = (material.cantidadActual - cant).coerceAtLeast(0.0)
+                materialRepo.setCantidad(matId, nuevaCant)
+            }
         }
+    }
+
+    private fun calcularDiasRelleno(s: CajaUiState, fallback: Int): Int {
+        val primero = s.servicios.firstOrNull { serv -> s.lineas.any { it.servicioId == serv.id } }
         return primero?.diasRelleno ?: fallback
     }
 

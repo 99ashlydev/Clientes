@@ -14,9 +14,11 @@ import cu.ashlydev.clientes.ui.agenda.CitaFormScreen
 import cu.ashlydev.clientes.ui.agenda.EsperaFormScreen
 import cu.ashlydev.clientes.ui.ajustes.AjustesScreen
 import cu.ashlydev.clientes.ui.caja.CajaScreen
+import cu.ashlydev.clientes.ui.caja.EditarPagoScreen
 import cu.ashlydev.clientes.ui.clientes.ClienteDetalleScreen
 import cu.ashlydev.clientes.ui.clientes.ClienteFormScreen
 import cu.ashlydev.clientes.ui.clientes.ClientesScreen
+import cu.ashlydev.clientes.ui.deudas.DeudasScreen
 import cu.ashlydev.clientes.ui.finanzas.FinanzasScreen
 import cu.ashlydev.clientes.ui.finanzas.GastoFormScreen
 import cu.ashlydev.clientes.ui.inicio.InicioScreen
@@ -59,13 +61,13 @@ fun AppNavHost(navController: NavHostController) {
         composable(
             route = "cliente_detalle/{clienteId}",
             arguments = listOf(navArgument("clienteId") { type = NavType.StringType })
-        ) { entry ->
-            val id = entry.arguments?.getString("clienteId")?.toLongOrNull() ?: 0L
+        ) {
             ClienteDetalleScreen(
                 onBack = { navController.popBackStack() },
                 onEdit = { cid -> navController.navigate(Route.ClienteForm.editar(cid)) },
                 onCobrar = { navController.navigate(Route.Caja.route) },
-                onNuevaCita = { cid -> navController.navigate("cita_form?clienteId=$cid") }
+                onNuevaCita = { cid -> navController.navigate("cita_form?clienteId=$cid") },
+                onEditarPago = { pid -> navController.navigate(Route.EditarPago.forId(pid)) }
             )
         }
 
@@ -118,7 +120,12 @@ fun AppNavHost(navController: NavHostController) {
 
         // Finanzas
         composable("finanzas") { FinanzasScreen(navController, onBack = { navController.popBackStack() }) }
-        composable("gasto_form") { GastoFormScreen(onBack = { navController.popBackStack() }) }
+        composable(
+            route = "gasto_form?gastoId={gastoId}",
+            arguments = listOf(navArgument("gastoId") {
+                type = NavType.StringType; nullable = true; defaultValue = null
+            })
+        ) { GastoFormScreen(onBack = { navController.popBackStack() }) }
 
         // Inventario
         composable("inventario") { InventarioScreen(navController, onBack = { navController.popBackStack() }) }
@@ -128,6 +135,15 @@ fun AppNavHost(navController: NavHostController) {
                 type = NavType.StringType; nullable = true; defaultValue = null
             })
         ) { MaterialFormScreen(onBack = { navController.popBackStack() }) }
+
+        // Deudas
+        composable("deudas") { DeudasScreen(onBack = { navController.popBackStack() }) }
+
+        // Editar pago
+        composable(
+            route = "editar_pago/{pagoId}",
+            arguments = listOf(navArgument("pagoId") { type = NavType.StringType })
+        ) { EditarPagoScreen(onBack = { navController.popBackStack() }) }
 
         // Ajustes
         composable("ajustes") { AjustesScreen(onBack = { navController.popBackStack() }) }
