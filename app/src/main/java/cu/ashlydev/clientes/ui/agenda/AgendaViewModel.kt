@@ -59,10 +59,20 @@ class AgendaViewModel @Inject constructor(
     private val clientesFlow: StateFlow<List<Cliente>> = clienteRepo.getAll()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    private val esperaFlow: StateFlow<List<ListaEspera>> = citaRepo.getAllEspera()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    // Primer combine: 3 flows
+    private val base = combine(
+        citasDelDia, citasDelMes, clientesFlow
+    ) { citasDia, citasMes, clientes ->
+        Triple(citasDia, citasMes, clientes)
+    }
+
+    // Segundo combine: base + los otros 3
     val uiState: StateFlow<AgendaUiState> = combine(
-        citasDelDia, citasDelMes, citaRepo.getAllEspera(), clientesFlow,
-        diaSeleccionado, mesActual
-    ) { citasDia, citasMes, espera, clientes, dia, mes ->
+        base, esperaFlow, diaSeleccionado, mesActual
+    ) { (citasDia, citasMes, clientes), espera, dia, mes ->
         val mapa = clientes.associateBy { it.id }
         AgendaUiState(
             citasHoy = citasDia.map { CitaConCliente(it, mapa[it.clienteId]) },
