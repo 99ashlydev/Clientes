@@ -15,7 +15,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
@@ -47,6 +46,9 @@ class InicioViewModel @Inject constructor(
     gastoRepo: GastoRepository,
     ajustes: AjustesStore
 ) : ViewModel() {
+
+    val moneda: StateFlow<String> = ajustes.moneda
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "USD")
 
     private val ahora = System.currentTimeMillis()
     private val inicioHoy = Formatos.inicioDelDia(ahora)

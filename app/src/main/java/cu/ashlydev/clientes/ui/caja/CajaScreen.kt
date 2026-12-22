@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
@@ -41,8 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import cu.ashlydev.clientes.data.local.entity.Promocion
-import cu.ashlydev.clientes.data.local.entity.Variante
 import cu.ashlydev.clientes.ui.components.BotonPrincipal
 import cu.ashlydev.clientes.ui.components.CampoTexto
 import cu.ashlydev.clientes.ui.components.ChipEtiqueta
@@ -133,7 +130,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(state.servicioParaVariante?.nombre ?: "", color = TikTokTextSecondary, fontSize = 13.sp)
-                    // Opción sin variante
                     TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { viewModel.confirmarVariante(null) }) {
                         Text(
                             text = "Sin variante — ${Moneda.formatear(state.servicioParaVariante?.precioBase ?: 0.0, moneda)}",
@@ -166,13 +162,16 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                     Text("Cancelar", color = TikTokTextSecondary)
                 }
             },
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface
+            containerColor = TikTokSurface
         )
     }
 
     if (state.guardado && state.pagoGuardadoId != null && !mostrarRecibo) {
         Box(
-            modifier = Modifier.fillMaxSize().background(TikTokBackground).padding(16.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(TikTokBackground)
+                .padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -202,7 +201,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
             }
         }
     } else if (mostrarRecibo) {
-        // Vista previa del recibo
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -211,15 +209,15 @@ private fun CobrarTab(viewModel: CajaViewModel) {
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text("Vista previa del recibo", color = TikTokTextPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            TarjetaTikTok(Modifier.fillMaxWidth().weight(1f)) {
-                androidx.compose.foundation.rememberScrollState().let { scroll ->
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .androidx.compose.foundation.verticalScroll(scroll)
-                    ) {
-                        Text(mensajeRecibo, color = TikTokTextPrimary, fontSize = 13.sp)
-                    }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .background(TikTokSurface)
+                    .padding(14.dp)
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Text(mensajeRecibo, color = TikTokTextPrimary, fontSize = 13.sp)
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
