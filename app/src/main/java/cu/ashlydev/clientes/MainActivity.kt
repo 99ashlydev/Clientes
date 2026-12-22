@@ -7,7 +7,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,10 +14,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -47,7 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cu.ashlydev.clientes.ui.navigation.AppNavHost
@@ -67,7 +68,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContent {
             ClientesTheme {
                 ClientesAppRoot()
@@ -107,8 +107,11 @@ fun ClientesAppRoot() {
     )
     val esSeccionPrincipal = currentRoute != null && rutasConBottomBar.contains(currentRoute)
 
+    // Usamos WindowInsets(0,0,0,0) para que el sistema no meta padding extra
+    // y el Scaffold controle todo el layout.
     Scaffold(
         containerColor = TikTokBackground,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (esSeccionPrincipal) {
                 BottomBar(navController) { mostrarModalCrear = true }
@@ -145,7 +148,7 @@ fun ClientesAppRoot() {
                 }
                 "deudas" -> {
                     FloatingActionButton(
-                        onClick = { navController.navigate("deudas_nueva") },
+                        onClick = { navController.navigate("deudas") },
                         containerColor = TikTokPink,
                         contentColor = TikTokWhite
                     ) {
@@ -155,10 +158,13 @@ fun ClientesAppRoot() {
             }
         }
     ) { innerPadding ->
+        // Aplicamos también window insets de las barras del sistema
+        // (status bar arriba, nav bar abajo) para que el contenido no se meta debajo.
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .windowInsetsPadding(WindowInsets.systemBars)
         ) {
             AppNavHost(navController)
         }

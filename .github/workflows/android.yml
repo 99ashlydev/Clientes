@@ -26,6 +26,33 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Check for duplicated Scaffold
+        run: |
+          echo "🔍 Buscando Scaffold fuera de MainActivity.kt..."
+          FOUND=$(grep -rl "Scaffold(" app/src/main/java --include="*.kt" | grep -v "MainActivity.kt" || true)
+          if [ -n "$FOUND" ]; then
+            echo "❌ ERROR: Se encontró 'Scaffold(' en los siguientes archivos (no debería haber Scaffold anidado):"
+            echo "$FOUND"
+            echo ""
+            echo "Solo MainActivity.kt puede tener Scaffold. Quita el Scaffold de estos archivos:"
+            echo "$FOUND"
+            exit 1
+          else
+            echo "✅ OK: solo MainActivity.kt usa Scaffold."
+          fi
+
+      - name: Check for enableEdgeToEdge
+        run: |
+          echo "🔍 Buscando enableEdgeToEdge()..."
+          FOUND=$(grep -rl "enableEdgeToEdge" app/src/main/java --include="*.kt" || true)
+          if [ -n "$FOUND" ]; then
+            echo "⚠️ Advertencia: enableEdgeToEdge() encontrado en:"
+            echo "$FOUND"
+            echo "(Esto puede romper el layout si no se manejan bien los insets)"
+          else
+            echo "✅ OK: no se usa enableEdgeToEdge()."
+          fi
+
       - name: Clean build artifacts
         run: |
           rm -rf ~/.gradle/caches
