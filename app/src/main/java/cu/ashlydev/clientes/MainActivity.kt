@@ -8,19 +8,18 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -30,7 +29,6 @@ import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -107,66 +105,75 @@ fun ClientesAppRoot() {
     )
     val esSeccionPrincipal = currentRoute != null && rutasConBottomBar.contains(currentRoute)
 
-    // Usamos WindowInsets(0,0,0,0) para que el sistema no meta padding extra
-    // y el Scaffold controle todo el layout.
-    Scaffold(
-        containerColor = TikTokBackground,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (esSeccionPrincipal) {
-                BottomBar(navController) { mostrarModalCrear = true }
-            }
-        },
-        floatingActionButton = {
-            when (currentRoute) {
-                Route.Agenda.route -> {
-                    FloatingActionButton(
-                        onClick = { navController.navigate("cita_form") },
-                        containerColor = TikTokPink,
-                        contentColor = TikTokWhite
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = "Nueva cita")
-                    }
-                }
-                Route.Clientes.route -> {
-                    FloatingActionButton(
-                        onClick = { navController.navigate("cliente_form") },
-                        containerColor = TikTokPink,
-                        contentColor = TikTokWhite
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = "Nuevo cliente")
-                    }
-                }
-                Route.Servicios.route -> {
-                    FloatingActionButton(
-                        onClick = { navController.navigate("servicio_form") },
-                        containerColor = TikTokPink,
-                        contentColor = TikTokWhite
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = "Nuevo servicio")
-                    }
-                }
-                "deudas" -> {
-                    FloatingActionButton(
-                        onClick = { navController.navigate("deudas") },
-                        containerColor = TikTokPink,
-                        contentColor = TikTokWhite
-                    ) {
-                        Icon(Icons.Filled.Add, contentDescription = "Nueva deuda")
-                    }
-                }
-            }
-        }
-    ) { innerPadding ->
-        // Aplicamos también window insets de las barras del sistema
-        // (status bar arriba, nav bar abajo) para que el contenido no se meta debajo.
+    // Column raíz con el contenido arriba (weight 1f) y la barra abajo fija.
+    // Esto garantiza que la barra siempre quede pegada al fondo, sin importar
+    // el tamaño de la pantalla ni los insets.
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(TikTokBackground)
+    ) {
+        // Contenido de la pantalla (ocupa todo el espacio disponible)
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .windowInsetsPadding(WindowInsets.systemBars)
+                .fillMaxWidth()
+                .weight(1f)
         ) {
             AppNavHost(navController)
+        }
+
+        // Barra inferior fija al fondo (solo en secciones principales)
+        if (esSeccionPrincipal) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(TikTokSurface)
+                    .navigationBarsPadding()
+            ) {
+                BottomBar(navController) { mostrarModalCrear = true }
+            }
+        }
+    }
+
+    // FABs flotantes según la ruta actual
+    Box(modifier = Modifier.fillMaxSize()) {
+        when (currentRoute) {
+            Route.Agenda.route -> {
+                FloatingActionButton(
+                    onClick = { navController.navigate("cita_form") },
+                    containerColor = TikTokPink,
+                    contentColor = TikTokWhite,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = 96.dp)
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = "Nueva cita")
+                }
+            }
+            Route.Clientes.route -> {
+                FloatingActionButton(
+                    onClick = { navController.navigate("cliente_form") },
+                    containerColor = TikTokPink,
+                    contentColor = TikTokWhite,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = 96.dp)
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = "Nuevo cliente")
+                }
+            }
+            Route.Servicios.route -> {
+                FloatingActionButton(
+                    onClick = { navController.navigate("servicio_form") },
+                    containerColor = TikTokPink,
+                    contentColor = TikTokWhite,
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(end = 16.dp, bottom = 96.dp)
+                ) {
+                    Icon(Icons.Filled.Add, contentDescription = "Nuevo servicio")
+                }
+            }
         }
     }
 
