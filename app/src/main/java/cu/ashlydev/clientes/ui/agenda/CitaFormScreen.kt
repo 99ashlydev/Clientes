@@ -42,6 +42,7 @@ import cu.ashlydev.clientes.ui.theme.TikTokPink
 import cu.ashlydev.clientes.ui.theme.TikTokSurface
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
+import cu.ashlydev.clientes.ui.theme.TikTokWhite
 import cu.ashlydev.clientes.util.Formatos
 import java.util.Calendar
 
@@ -139,7 +140,6 @@ fun CitaFormScreen(
                 }
             }
 
-            // Fecha
             Text("Fecha *", color = TikTokTextSecondary, fontSize = 12.sp)
             TarjetaTikTok(
                 Modifier.fillMaxWidth(),
@@ -153,7 +153,6 @@ fun CitaFormScreen(
                 )
             }
 
-            // Hora
             CampoTexto(
                 valor = horaTexto,
                 onValorChange = { v ->
@@ -171,7 +170,6 @@ fun CitaFormScreen(
                 teclado = KeyboardType.Number
             )
 
-            // Duración
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(30, 45, 60, 90, 120).forEach { min ->
                     ChipEtiqueta(
@@ -222,7 +220,6 @@ fun CitaFormScreen(
             confirmButton = {
                 TextButton(onClick = {
                     datePickerState.selectedDateMillis?.let { millis ->
-                        // Conservar la hora actual, solo cambiar la fecha
                         val calActual = Calendar.getInstance().apply { timeInMillis = state.fechaInicio }
                         val calNueva = Calendar.getInstance().apply {
                             timeInMillis = millis
@@ -243,7 +240,9 @@ fun CitaFormScreen(
                     Text("Cancelar", color = TikTokTextSecondary)
                 }
             },
-            colors = DatePickerDefaults.colors(containerColor = TikTokSurface)
+            colors = DatePickerDefaults.colors(
+                containerColor = TikTokSurface
+            )
         ) {
             DatePicker(
                 state = datePickerState,
@@ -252,10 +251,11 @@ fun CitaFormScreen(
                     titleContentColor = TikTokTextPrimary,
                     headlineContentColor = TikTokTextPrimary,
                     weekdayContentColor = TikTokTextSecondary,
-                    subheadlineContentColor = TikTokTextSecondary,
+                    subheadContentColor = TikTokTextSecondary,
+                    navigationContentColor = TikTokTextPrimary,
                     dayContentColor = TikTokTextPrimary,
                     selectedDayContainerColor = TikTokPink,
-                    selectedDayContentColor = cu.ashlydev.clientes.ui.theme.TikTokWhite,
+                    selectedDayContentColor = TikTokWhite,
                     todayContentColor = TikTokPink,
                     todayDateBorderColor = TikTokPink
                 )
