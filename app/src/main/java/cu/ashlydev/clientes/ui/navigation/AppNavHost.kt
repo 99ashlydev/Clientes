@@ -13,8 +13,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
+import cu.ashlydev.clientes.ui.clientes.ClienteDetalleScreen
+import cu.ashlydev.clientes.ui.clientes.ClienteFormScreen
+import cu.ashlydev.clientes.ui.clientes.ClientesScreen
 import cu.ashlydev.clientes.ui.theme.TikTokBackground
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
@@ -30,10 +35,31 @@ fun AppNavHost(navController: NavHostController) {
     ) {
         composable(Route.Inicio.route) { SectionScreen("Inicio") }
         composable(Route.Agenda.route) { SectionScreen("Agenda") }
-        composable(Route.Clientes.route) { SectionScreen("Clientes") }
+        composable(Route.Clientes.route) { ClientesScreen(navController) }
         composable(Route.Servicios.route) { SectionScreen("Servicios") }
         composable(Route.Caja.route) { SectionScreen("Caja") }
         composable(Route.Mas.route) { SectionScreen("Más") }
+
+        composable(
+            route = "cliente_form?clienteId={clienteId}",
+            arguments = listOf(navArgument("clienteId") {
+                type = NavType.StringType
+                nullable = true
+                defaultValue = null
+            })
+        ) {
+            ClienteFormScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable(
+            route = "cliente_detalle/{clienteId}",
+            arguments = listOf(navArgument("clienteId") { type = NavType.StringType })
+        ) {
+            ClienteDetalleScreen(
+                onBack = { navController.popBackStack() },
+                onEdit = { id -> navController.navigate(Route.ClienteForm.editar(id)) }
+            )
+        }
     }
 }
 
