@@ -1,7 +1,9 @@
 package cu.ashlydev.clientes.ui.navigation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -16,7 +18,9 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
@@ -25,6 +29,7 @@ import cu.ashlydev.clientes.ui.theme.TikTokGray
 import cu.ashlydev.clientes.ui.theme.TikTokPink
 import cu.ashlydev.clientes.ui.theme.TikTokSurface
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
+import cu.ashlydev.clientes.ui.theme.TikTokWhite
 
 private fun iconFor(route: Route): ImageVector = when (route) {
     Route.Inicio -> Icons.Filled.Home
@@ -79,13 +84,16 @@ fun BottomBar(navController: NavHostController) {
 @Composable
 fun TikTokAddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        modifier = modifier.size(48.dp),
-        contentAlignment = androidx.compose.ui.Alignment.Center
+        modifier = modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(TikTokPink),
+        contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = Icons.Filled.Add,
             contentDescription = "Agregar",
-            tint = TikTokPink
+            tint = TikTokWhite
         )
     }
 }
