@@ -10,17 +10,18 @@ import cu.ashlydev.clientes.data.local.entity.Promocion
 import cu.ashlydev.clientes.data.local.entity.Recargo
 import cu.ashlydev.clientes.data.local.entity.Servicio
 import cu.ashlydev.clientes.data.local.entity.Variante
-import cu.ashlydev.clientes.data.repository.CitaRepository
+import cu.ashlydev.clientes.data.prefs.AjustesStore
 import cu.ashlydev.clientes.data.repository.ClienteRepository
 import cu.ashlydev.clientes.data.repository.PagoRepository
 import cu.ashlydev.clientes.data.repository.ServicioRepository
-import cu.ashlydev.clientes.data.prefs.AjustesStore
 import cu.ashlydev.clientes.util.Formatos
+import cu.ashlydev.clientes.util.Moneda
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -64,7 +65,6 @@ class CajaViewModel @Inject constructor(
     private val clienteRepo: ClienteRepository,
     private val servicioRepo: ServicioRepository,
     private val pagoRepo: PagoRepository,
-    private val citaRepo: CitaRepository,
     private val ajustes: AjustesStore
 ) : ViewModel() {
 
@@ -261,7 +261,6 @@ class CajaViewModel @Inject constructor(
     }
 
     private fun calcularDiasRelleno(s: CajaUiState, fallback: Int): Int {
-        // Toma los días del primer servicio de la lista; si no, el fallback de la clienta
         val primero = s.servicios.firstOrNull { serv ->
             s.lineas.any { it.servicioId == serv.id }
         }
@@ -270,12 +269,10 @@ class CajaViewModel @Inject constructor(
 
     fun generarMensajeRecibo(pagoId: Long, onMensaje: (String) -> Unit) {
         viewModelScope.launch {
-            val pago = pagoRepo.getAll().let { flow ->
-                kotlinx.coroutines.flow.first(flow)
-            }.firstOrNull { it.id == pagoId } ?: return@launch
+            val pago = pagoRepo.getAll().first().firstOrNull { it.id == pagoId } ?: return@launch
             val detalle = pagoRepo.getDetalle(pagoId)
             val cliente = clienteRepo.getById(pago.clienteId)
-            val nombreNegocio = kotlinx.coroutines.flow.first(ajustes.nombreNegocio)
+            val nombreNegocio = ajustes.nombreNegocio.first()
             val m = moneda.value
 
             val sb = StringBuilder()
@@ -284,14 +281,14 @@ class CajaViewModel @Inject constructor(
             sb.appendLine("Fecha: ${Formatos.fechaHora(pago.fechaHora)}")
             sb.appendLine()
             detalle.forEach { d ->
-                sb.appendLine("• ${d.nombre} — ${cu.ashlydev.clientes.util.Moneda.formatear(d.precio, m)}")
+                sb.appendLine("• ${d.nombre} — ${Moneda.formatear(d.precio, m)}")
             }
-            if (pago.recargos > 0) sb.appendLine("Recargos: +${cu.ashlydev.clientes.util.Moneda.formatear(pago.recargos, m)}")
-            if (pago.descuentos > 0) sb.appendLine("Descuento: -${cu.ashlydev.clientes.util.Moneda.formatear(pago.descuentos, m)}")
-            if (pago.propina > 0) sb.appendLine("Propina: +${cu.ashlydev.clientes.util.Moneda.formatear(pago.propina, m)}")
-            sb.appendLine("*Total: ${cu.ashlydev.clientes.util.Moneda.formatear(pago.total, m)}*")
-            sb.appendLine("Pagado: ${cu.ashlydev.clientes.util.Moneda.formatear(pago.montoPagado, m)}")
-            if (pago.montoDeuda > 0) sb.appendLine("Deuda: ${cu.ashlydev.clientes.util.Moneda.formatear(pago.montoDeuda, m)}")
+            if (pago.recargos > 0) sb.appendLine("Recargos: +${Moneda.formatear(pago.recargos, m)}")
+            if (pago.descuentos > 0) sb.appendLine("Descuento: -${Moneda.formatear(pago.descuentos, m)}")
+            if (pago.propina > 0) sb.appendLine("Propina: +${Moneda.formatear(pago.propina, m)}")
+            sb.appendLine("*Total: ${Moneda.formatear(pago.total, m)}*")
+            sb.appendLine("Pagado: ${Moneda.formatear(pago.montoPagado, m)}")
+            if (pago.montoDeuda > 0) sb.appendLine("Deuda: ${Moneda.formatear(pago.montoDeuda, m)}")
             sb.appendLine("Método: ${pago.metodoPago}")
 
             onMensaje(sb.toString())
