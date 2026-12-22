@@ -26,6 +26,13 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Clean build artifacts
+        run: |
+          rm -rf ~/.gradle/caches
+          rm -rf app/build
+          rm -rf build
+          rm -rf .gradle
+
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
 
