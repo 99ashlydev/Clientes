@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "cu.ashlydev.clientes"
-        minSdk = 24
+        minSdk = 29
         targetSdk = 34
         versionCode = 1
         versionName = "1.0.0"
