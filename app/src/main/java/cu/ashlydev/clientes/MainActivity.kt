@@ -105,15 +105,12 @@ fun ClientesAppRoot() {
     )
     val esSeccionPrincipal = currentRoute != null && rutasConBottomBar.contains(currentRoute)
 
-    // Column raíz con el contenido arriba (weight 1f) y la barra abajo fija.
-    // Esto garantiza que la barra siempre quede pegada al fondo, sin importar
-    // el tamaño de la pantalla ni los insets.
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(TikTokBackground)
     ) {
-        // Contenido de la pantalla (ocupa todo el espacio disponible)
+        // Contenido
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -122,7 +119,7 @@ fun ClientesAppRoot() {
             AppNavHost(navController)
         }
 
-        // Barra inferior fija al fondo (solo en secciones principales)
+        // Barra inferior fija (4 items)
         if (esSeccionPrincipal) {
             Box(
                 modifier = Modifier
@@ -130,12 +127,33 @@ fun ClientesAppRoot() {
                     .background(TikTokSurface)
                     .navigationBarsPadding()
             ) {
-                BottomBar(navController) { mostrarModalCrear = true }
+                BottomBar(navController)
+
+                // Botón negro central como overlay, encima de la barra
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 0.dp)
+                ) {
+                    FloatingActionButton(
+                        onClick = { mostrarModalCrear = true },
+                        containerColor = androidx.compose.ui.graphics.Color.Black,
+                        contentColor = androidx.compose.ui.graphics.Color.White,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.size(56.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Add,
+                            contentDescription = "Crear",
+                            tint = androidx.compose.ui.graphics.Color.White
+                        )
+                    }
+                }
             }
         }
     }
 
-    // FABs flotantes según la ruta actual
+    // FABs de secciones (Agenda, Clientes, Servicios)
     Box(modifier = Modifier.fillMaxSize()) {
         when (currentRoute) {
             Route.Agenda.route -> {
@@ -145,7 +163,7 @@ fun ClientesAppRoot() {
                     contentColor = TikTokWhite,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 16.dp, bottom = 96.dp)
+                        .padding(end = 16.dp, bottom = 100.dp)
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = "Nueva cita")
                 }
@@ -157,7 +175,7 @@ fun ClientesAppRoot() {
                     contentColor = TikTokWhite,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 16.dp, bottom = 96.dp)
+                        .padding(end = 16.dp, bottom = 100.dp)
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = "Nuevo cliente")
                 }
@@ -169,7 +187,7 @@ fun ClientesAppRoot() {
                     contentColor = TikTokWhite,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
-                        .padding(end = 16.dp, bottom = 96.dp)
+                        .padding(end = 16.dp, bottom = 100.dp)
                 ) {
                     Icon(Icons.Filled.Add, contentDescription = "Nuevo servicio")
                 }
