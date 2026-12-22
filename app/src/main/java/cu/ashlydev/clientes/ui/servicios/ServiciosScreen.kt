@@ -2,6 +2,7 @@ package cu.ashlydev.clientes.ui.servicios
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,7 +19,6 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Tab
@@ -68,30 +68,15 @@ fun ServiciosScreen(
     val moneda = rememberMoneda()
     var tabIndex by remember { mutableStateOf(0) }
 
-    Scaffold(
-        containerColor = TikTokBackground,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    when (tabIndex) {
-                        0 -> navController.navigate("servicio_form")
-                        1 -> navController.navigate("combo_form")
-                        2 -> navController.navigate("promocion_form")
-                        3 -> navController.navigate("recargo_form")
-                    }
-                },
-                containerColor = TikTokPink,
-                contentColor = TikTokWhite
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = "Nuevo")
-            }
-        }
-    ) { padding ->
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(TikTokBackground)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(TikTokBackground)
-                .padding(padding)
+                .padding(bottom = 80.dp)
         ) {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(16.dp))
@@ -166,6 +151,24 @@ fun ServiciosScreen(
                 )
             }
         }
+
+        FloatingActionButton(
+            onClick = {
+                when (tabIndex) {
+                    0 -> navController.navigate("servicio_form")
+                    1 -> navController.navigate("combo_form")
+                    2 -> navController.navigate("promocion_form")
+                    3 -> navController.navigate("recargo_form")
+                }
+            },
+            containerColor = TikTokPink,
+            contentColor = TikTokWhite,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = 96.dp)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Nuevo")
+        }
     }
 }
 
@@ -183,7 +186,7 @@ private fun ListaServicios(
         return
     }
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -236,7 +239,7 @@ private fun ListaCombos(
         return
     }
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -286,7 +289,7 @@ private fun ListaPromos(
         return
     }
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {
@@ -338,7 +341,7 @@ private fun ListaRecargos(
         return
     }
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier.fillMaxSize()
     ) {

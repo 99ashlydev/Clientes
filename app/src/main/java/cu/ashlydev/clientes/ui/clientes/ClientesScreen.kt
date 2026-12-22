@@ -13,15 +13,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -53,23 +52,15 @@ fun ClientesScreen(
     val state by viewModel.uiState.collectAsState()
     val etiquetas = viewModel.etiquetasDisponibles()
 
-    Scaffold(
-        containerColor = TikTokBackground,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { navController.navigate("cliente_form") },
-                containerColor = TikTokPink,
-                contentColor = TikTokWhite
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = "Nuevo cliente")
-            }
-        }
-    ) { padding ->
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(TikTokBackground)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(TikTokBackground)
-                .padding(padding)
+                .padding(bottom = 80.dp)
                 .padding(horizontal = 16.dp)
         ) {
             Spacer(Modifier.height(16.dp))
@@ -86,7 +77,6 @@ fun ClientesScreen(
             )
             Spacer(Modifier.height(10.dp))
 
-            // Filtros por etiqueta
             if (etiquetas.isNotEmpty() || state.soloInactivas) {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     item {
@@ -116,7 +106,7 @@ fun ClientesScreen(
             } else {
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
-                    contentPadding = PaddingValues(bottom = 90.dp)
+                    contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)
                 ) {
                     items(state.clientes, key = { it.id }) { cliente ->
                         TarjetaTikTok(
@@ -162,6 +152,17 @@ fun ClientesScreen(
                     }
                 }
             }
+        }
+
+        FloatingActionButton(
+            onClick = { navController.navigate("cliente_form") },
+            containerColor = TikTokPink,
+            contentColor = TikTokWhite,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = 96.dp)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Nuevo cliente")
         }
     }
 }

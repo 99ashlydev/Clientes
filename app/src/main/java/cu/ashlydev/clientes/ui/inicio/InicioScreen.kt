@@ -73,7 +73,6 @@ fun InicioScreen(
             }
         }
 
-        // Ingresos del día y del mes
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TarjetaTikTok(Modifier.weight(1f)) {
@@ -97,7 +96,6 @@ fun InicioScreen(
             }
         }
 
-        // Ganancia neta
         item {
             TarjetaTikTok(Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -117,7 +115,6 @@ fun InicioScreen(
             }
         }
 
-        // Alertas rápidas
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TarjetaAlerta(
@@ -139,7 +136,6 @@ fun InicioScreen(
             }
         }
 
-        // Clientas activas
         item {
             TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { navController.navigate("clientes") }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -157,7 +153,6 @@ fun InicioScreen(
             }
         }
 
-        // Citas de hoy
         item {
             Spacer(Modifier.height(4.dp))
             Text(

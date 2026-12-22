@@ -53,7 +53,6 @@ import cu.ashlydev.clientes.ui.theme.TikTokPink
 import cu.ashlydev.clientes.ui.theme.TikTokSurface
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
-import cu.ashlydev.clientes.ui.theme.TikTokWhite
 import cu.ashlydev.clientes.util.Formatos
 import cu.ashlydev.clientes.util.Moneda
 
@@ -122,7 +121,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
     var mostrarRecibo by remember { mutableStateOf(false) }
     var mensajeRecibo by remember { mutableStateOf("") }
 
-    // Modal de variantes
     if (state.servicioParaVariante != null && state.variantesParaServicio.isNotEmpty()) {
         AlertDialog(
             onDismissRequest = { viewModel.cancelarVariante() },

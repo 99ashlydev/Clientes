@@ -9,7 +9,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +26,7 @@ import androidx.compose.material.icons.outlined.MoneyOff
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -103,21 +102,20 @@ fun ClientesAppRoot() {
     )
     val esSeccionPrincipal = currentRoute != null && rutasConBottomBar.contains(currentRoute)
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(TikTokBackground)
-    ) {
+    Scaffold(
+        containerColor = TikTokBackground,
+        bottomBar = {
+            if (esSeccionPrincipal) {
+                BottomBar(navController) { mostrarModalCrear = true }
+            }
+        }
+    ) { innerPadding ->
         Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
+                .fillMaxSize()
+                .padding(innerPadding)
         ) {
             AppNavHost(navController)
-        }
-
-        if (esSeccionPrincipal) {
-            BottomBar(navController) { mostrarModalCrear = true }
         }
     }
 

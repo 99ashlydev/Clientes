@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -67,26 +66,15 @@ fun AgendaScreen(
     val state by viewModel.uiState.collectAsState()
     var modoCalendario by remember { mutableStateOf(false) }
 
-    Scaffold(
-        containerColor = TikTokBackground,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = {
-                    if (modoCalendario) navController.navigate("cita_form?fecha=${state.diaSeleccionado}")
-                    else navController.navigate("cita_form")
-                },
-                containerColor = TikTokPink,
-                contentColor = TikTokWhite
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = "Nueva cita")
-            }
-        }
-    ) { padding ->
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(TikTokBackground)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(TikTokBackground)
-                .padding(padding)
+                .padding(bottom = 80.dp)
         ) {
             Column(Modifier.padding(horizontal = 16.dp)) {
                 Spacer(Modifier.height(16.dp))
@@ -145,7 +133,7 @@ fun AgendaScreen(
                 EstadoVacio("Sin citas", "Toca + para agendar una cita")
             } else {
                 LazyColumn(
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     modifier = Modifier.fillMaxSize()
                 ) {
@@ -168,58 +156,21 @@ fun AgendaScreen(
                     }
                 }
             }
+        }
 
-            if (state.espera.isNotEmpty()) {
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(TikTokSurface)
-                        .padding(12.dp)
-                ) {
-                    Text(
-                        text = "Lista de espera (${state.espera.size})",
-                        color = TikTokTextPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
-                    Spacer(Modifier.height(6.dp))
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(state.espera, key = { it.id }) { e ->
-                            val cliente = state.clientes.firstOrNull { it.id == e.clienteId }
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(
-                                        text = cliente?.nombre ?: "Cliente #${e.clienteId}",
-                                        color = TikTokTextPrimary,
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    if (e.notas.isNotBlank()) {
-                                        Text(e.notas, color = TikTokTextSecondary, fontSize = 11.sp)
-                                    }
-                                }
-                                ChipEtiqueta(
-                                    texto = "Agendar",
-                                    onClick = {
-                                        viewModel.pasarDeEsperaAFormulario(e) { clienteId ->
-                                            navController.navigate("cita_form?clienteId=$clienteId")
-                                        }
-                                    },
-                                    colorFondo = TikTokCyan.copy(alpha = 0.2f),
-                                    colorTexto = TikTokCyan
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                ChipEtiqueta(
-                                    texto = "Quitar",
-                                    onClick = { viewModel.eliminarEspera(e) },
-                                    colorFondo = TikTokGrayLight,
-                                    colorTexto = TikTokGray
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+        // FAB flotante abajo a la derecha, encima de la barra
+        FloatingActionButton(
+            onClick = {
+                if (modoCalendario) navController.navigate("cita_form?fecha=${state.diaSeleccionado}")
+                else navController.navigate("cita_form")
+            },
+            containerColor = TikTokPink,
+            contentColor = TikTokWhite,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = 96.dp)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Nueva cita")
         }
     }
 }

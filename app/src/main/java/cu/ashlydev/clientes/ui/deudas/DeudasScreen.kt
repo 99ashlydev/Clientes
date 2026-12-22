@@ -2,6 +2,7 @@ package cu.ashlydev.clientes.ui.deudas
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,7 +18,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -33,7 +33,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import cu.ashlydev.clientes.ui.components.BotonPrincipal
 import cu.ashlydev.clientes.ui.components.CampoTexto
 import cu.ashlydev.clientes.ui.components.ChipEtiqueta
 import cu.ashlydev.clientes.ui.components.EstadoVacio
@@ -59,28 +58,20 @@ fun DeudasScreen(
     val state by viewModel.state.collectAsState()
     val moneda = rememberMoneda()
 
-    Scaffold(
-        containerColor = TikTokBackground,
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { viewModel.abrirFormulario() },
-                containerColor = TikTokPink,
-                contentColor = TikTokWhite
-            ) {
-                Icon(Icons.Filled.Add, contentDescription = "Nueva deuda")
-            }
-        }
-    ) { padding ->
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(TikTokBackground)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(TikTokBackground)
-                .padding(padding)
+                .padding(bottom = 80.dp)
         ) {
             PantallaHeader(titulo = "Deudas", onBack = onBack)
 
             LazyColumn(
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize()
             ) {
@@ -126,6 +117,17 @@ fun DeudasScreen(
                     }
                 }
             }
+        }
+
+        FloatingActionButton(
+            onClick = { viewModel.abrirFormulario() },
+            containerColor = TikTokPink,
+            contentColor = TikTokWhite,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = 96.dp)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Nueva deuda")
         }
     }
 
