@@ -8,6 +8,7 @@ import cu.ashlydev.clientes.data.local.entity.Pago
 import cu.ashlydev.clientes.data.repository.CitaRepository
 import cu.ashlydev.clientes.data.repository.ClienteRepository
 import cu.ashlydev.clientes.data.repository.PagoRepository
+import cu.ashlydev.clientes.data.local.entity.ListaEspera
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,14 +21,15 @@ data class ClienteDetalleState(
     val cliente: Cliente? = null,
     val pagos: List<Pago> = emptyList(),
     val totalGastado: Double = 0.0,
-    val cantidadServicios: Int = 0
+    val cantidadServicios: Int = 0,
+    val deudaTotal: Double = 0.0
 )
 
 @HiltViewModel
 class ClienteDetalleViewModel @Inject constructor(
     private val clienteRepo: ClienteRepository,
     private val pagoRepo: PagoRepository,
-    citaRepo: CitaRepository,
+    private val citaRepo: CitaRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -41,7 +43,8 @@ class ClienteDetalleViewModel @Inject constructor(
             cliente = cliente,
             pagos = pagos,
             totalGastado = pagos.sumOf { it.total },
-            cantidadServicios = pagos.size
+            cantidadServicios = pagos.size,
+            deudaTotal = pagos.sumOf { it.montoDeuda }
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ClienteDetalleState())
 
@@ -52,10 +55,9 @@ class ClienteDetalleViewModel @Inject constructor(
         }
     }
 
-    fun actualizarFechaRelleno(nuevaFecha: Long) {
+    fun agregarAEspera(notas: String) {
         viewModelScope.launch {
-            val c = state.value.cliente ?: return@launch
-            clienteRepo.update(c.copy(fechaProximoRelleno = nuevaFecha))
+            citaRepo.insertEspera(ListaEspera(clienteId = clienteId, notas = notas.trim()))
         }
     }
 }

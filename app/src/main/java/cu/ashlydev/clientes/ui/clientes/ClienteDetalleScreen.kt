@@ -37,14 +37,18 @@ import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
 import cu.ashlydev.clientes.util.Formatos
 import cu.ashlydev.clientes.util.Moneda
+import cu.ashlydev.clientes.util.rememberMoneda
 
 @Composable
 fun ClienteDetalleScreen(
     onBack: () -> Unit,
     onEdit: (Long) -> Unit,
+    onCobrar: () -> Unit,
+    onNuevaCita: (Long) -> Unit,
     viewModel: ClienteDetalleViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val moneda = rememberMoneda()
     val c = state.cliente
 
     Column(
@@ -58,11 +62,7 @@ fun ClienteDetalleScreen(
             accion = {
                 if (c != null) {
                     IconButton(onClick = { onEdit(c.id) }) {
-                        Icon(
-                            imageVector = Icons.Filled.Edit,
-                            contentDescription = "Editar",
-                            tint = TikTokTextPrimary
-                        )
+                        Icon(Icons.Filled.Edit, contentDescription = "Editar", tint = TikTokTextPrimary)
                     }
                 }
             }
@@ -75,6 +75,29 @@ fun ClienteDetalleScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.weight(1f)
         ) {
+            // Acciones rápidas
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChipEtiqueta(
+                        texto = "💅 Cobrar",
+                        onClick = onCobrar,
+                        colorFondo = TikTokPink.copy(alpha = 0.2f),
+                        colorTexto = TikTokPink
+                    )
+                    ChipEtiqueta(
+                        texto = "📅 Agendar",
+                        onClick = { onNuevaCita(c.id) },
+                        colorFondo = TikTokCyan.copy(alpha = 0.2f),
+                        colorTexto = TikTokCyan
+                    )
+                    ChipEtiqueta(
+                        texto = "⏳ A espera",
+                        onClick = { viewModel.agregarAEspera("") }
+                    )
+                }
+            }
+
+            // Info cliente
             item {
                 TarjetaTikTok(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -125,15 +148,16 @@ fun ClienteDetalleScreen(
                 }
             }
 
+            // Stats
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     TarjetaTikTok(Modifier.weight(1f)) {
                         Text("Total gastado", color = TikTokTextSecondary, fontSize = 12.sp)
                         Text(
-                            text = Moneda.formatear(state.totalGastado, "USD"),
+                            text = Moneda.formatear(state.totalGastado, moneda),
                             color = TikTokTextPrimary,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 18.sp
+                            fontSize = 16.sp
                         )
                     }
                     TarjetaTikTok(Modifier.weight(1f)) {
@@ -142,12 +166,27 @@ fun ClienteDetalleScreen(
                             text = state.cantidadServicios.toString(),
                             color = TikTokTextPrimary,
                             fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                    }
+                }
+            }
+
+            if (state.deudaTotal > 0) {
+                item {
+                    TarjetaTikTok(Modifier.fillMaxWidth()) {
+                        Text("Deuda pendiente", color = TikTokTextSecondary, fontSize = 12.sp)
+                        Text(
+                            text = Moneda.formatear(state.deudaTotal, moneda),
+                            color = TikTokPink,
+                            fontWeight = FontWeight.Bold,
                             fontSize = 18.sp
                         )
                     }
                 }
             }
 
+            // Historial
             item {
                 Text(
                     text = "Historial de pagos",
@@ -184,7 +223,7 @@ fun ClienteDetalleScreen(
                                 )
                                 if (pago.montoDeuda > 0) {
                                     Text(
-                                        text = "Deuda: ${Moneda.formatear(pago.montoDeuda, "USD")}",
+                                        text = "Deuda: ${Moneda.formatear(pago.montoDeuda, moneda)}",
                                         color = TikTokPink,
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.SemiBold
@@ -192,7 +231,7 @@ fun ClienteDetalleScreen(
                                 }
                             }
                             Text(
-                                text = Moneda.formatear(pago.total, "USD"),
+                                text = Moneda.formatear(pago.total, moneda),
                                 color = TikTokTextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp

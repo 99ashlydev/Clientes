@@ -59,10 +59,13 @@ fun AppNavHost(navController: NavHostController) {
         composable(
             route = "cliente_detalle/{clienteId}",
             arguments = listOf(navArgument("clienteId") { type = NavType.StringType })
-        ) {
+        ) { entry ->
+            val id = entry.arguments?.getString("clienteId")?.toLongOrNull() ?: 0L
             ClienteDetalleScreen(
                 onBack = { navController.popBackStack() },
-                onEdit = { id -> navController.navigate(Route.ClienteForm.editar(id)) }
+                onEdit = { cid -> navController.navigate(Route.ClienteForm.editar(cid)) },
+                onCobrar = { navController.navigate(Route.Caja.route) },
+                onNuevaCita = { cid -> navController.navigate("cita_form?clienteId=$cid") }
             )
         }
 

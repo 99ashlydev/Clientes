@@ -40,6 +40,7 @@ import cu.ashlydev.clientes.ui.theme.TikTokGray
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
 import cu.ashlydev.clientes.util.Moneda
+import cu.ashlydev.clientes.util.rememberMoneda
 
 @Composable
 fun VariantesScreen(
@@ -47,6 +48,7 @@ fun VariantesScreen(
     viewModel: VariantesViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+    val moneda = rememberMoneda()
     var nombre by remember { mutableStateOf("") }
     var extra by remember { mutableStateOf("") }
 
@@ -85,7 +87,7 @@ fun VariantesScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(v.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                                Text("+ ${Moneda.formatear(v.precioExtra, "USD")}", color = TikTokTextSecondary, fontSize = 12.sp)
+                                Text("+ ${Moneda.formatear(v.precioExtra, moneda)}", color = TikTokTextSecondary, fontSize = 12.sp)
                             }
                             IconButton(onClick = { viewModel.eliminar(v) }) {
                                 Icon(Icons.Filled.Delete, contentDescription = "Eliminar", tint = TikTokGray)

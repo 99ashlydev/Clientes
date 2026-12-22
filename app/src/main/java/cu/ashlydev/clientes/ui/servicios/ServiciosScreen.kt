@@ -55,6 +55,7 @@ import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
 import cu.ashlydev.clientes.ui.theme.TikTokWhite
 import cu.ashlydev.clientes.util.Moneda
+import cu.ashlydev.clientes.util.rememberMoneda
 
 private val tabs = listOf("Servicios", "Combos", "Promos", "Recargos")
 
@@ -64,6 +65,7 @@ fun ServiciosScreen(
     viewModel: ServiciosViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    val moneda = rememberMoneda()
     var tabIndex by remember { mutableStateOf(0) }
 
     Scaffold(
@@ -135,6 +137,7 @@ fun ServiciosScreen(
             when (tabIndex) {
                 0 -> ListaServicios(
                     servicios = state.servicios,
+                    moneda = moneda,
                     onEdit = { navController.navigate("servicio_form?servicioId=${it.id}") },
                     onVariantes = { navController.navigate("variantes/${it.id}") },
                     onToggle = { s, a -> viewModel.setServicioActivo(s, a) },
@@ -142,18 +145,21 @@ fun ServiciosScreen(
                 )
                 1 -> ListaCombos(
                     combos = state.combos,
+                    moneda = moneda,
                     onEdit = { navController.navigate("combo_form?comboId=${it.id}") },
                     onToggle = { viewModel.toggleComboActivo(it) },
                     onDelete = { viewModel.eliminarCombo(it) }
                 )
                 2 -> ListaPromos(
                     promos = state.promociones,
+                    moneda = moneda,
                     onEdit = { navController.navigate("promocion_form?promoId=${it.id}") },
                     onToggle = { viewModel.togglePromocionActiva(it) },
                     onDelete = { viewModel.eliminarPromocion(it) }
                 )
                 3 -> ListaRecargos(
                     recargos = state.recargos,
+                    moneda = moneda,
                     onEdit = { navController.navigate("recargo_form?recargoId=${it.id}") },
                     onToggle = { viewModel.toggleRecargoActivo(it) },
                     onDelete = { viewModel.eliminarRecargo(it) }
@@ -166,6 +172,7 @@ fun ServiciosScreen(
 @Composable
 private fun ListaServicios(
     servicios: List<Servicio>,
+    moneda: String,
     onEdit: (Servicio) -> Unit,
     onVariantes: (Servicio) -> Unit,
     onToggle: (Servicio, Boolean) -> Unit,
@@ -184,16 +191,10 @@ private fun ListaServicios(
             TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { onEdit(s) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
+                        Text(s.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                         Text(
-                            text = s.nombre,
-                            color = TikTokTextPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp
-                        )
-                        Text(
-                            text = "${Moneda.formatear(s.precioBase, "USD")} · ${s.duracionMin} min · relleno cada ${s.diasRelleno} días",
-                            color = TikTokTextSecondary,
-                            fontSize = 12.sp
+                            text = "${Moneda.formatear(s.precioBase, moneda)} · ${s.duracionMin} min · relleno cada ${s.diasRelleno} días",
+                            color = TikTokTextSecondary, fontSize = 12.sp
                         )
                         if (!s.activo) {
                             Spacer(Modifier.height(4.dp))
@@ -225,6 +226,7 @@ private fun ListaServicios(
 @Composable
 private fun ListaCombos(
     combos: List<Combo>,
+    moneda: String,
     onEdit: (Combo) -> Unit,
     onToggle: (Combo) -> Unit,
     onDelete: (Combo) -> Unit
@@ -242,16 +244,10 @@ private fun ListaCombos(
             TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { onEdit(c) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
+                        Text(c.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                         Text(
-                            text = c.nombre,
-                            color = TikTokTextPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp
-                        )
-                        Text(
-                            text = "${Moneda.formatear(c.precio, "USD")} · ${c.duracionMin} min",
-                            color = TikTokTextSecondary,
-                            fontSize = 12.sp
+                            text = "${Moneda.formatear(c.precio, moneda)} · ${c.duracionMin} min",
+                            color = TikTokTextSecondary, fontSize = 12.sp
                         )
                         if (!c.activo) {
                             Spacer(Modifier.height(4.dp))
@@ -280,6 +276,7 @@ private fun ListaCombos(
 @Composable
 private fun ListaPromos(
     promos: List<Promocion>,
+    moneda: String,
     onEdit: (Promocion) -> Unit,
     onToggle: (Promocion) -> Unit,
     onDelete: (Promocion) -> Unit
@@ -297,22 +294,13 @@ private fun ListaPromos(
             TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { onEdit(p) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(
-                            text = p.nombre,
-                            color = TikTokTextPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp
-                        )
+                        Text(p.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                         val desc = when {
                             p.porcentajeDescuento > 0 -> "${p.porcentajeDescuento.toInt()}% de descuento"
-                            p.montoFijoDescuento > 0 -> "${Moneda.formatear(p.montoFijoDescuento, "USD")} de descuento"
+                            p.montoFijoDescuento > 0 -> "${Moneda.formatear(p.montoFijoDescuento, moneda)} de descuento"
                             else -> "Sin descuento configurado"
                         }
-                        Text(
-                            text = desc,
-                            color = TikTokTextSecondary,
-                            fontSize = 12.sp
-                        )
+                        Text(desc, color = TikTokTextSecondary, fontSize = 12.sp)
                         if (!p.activa) {
                             Spacer(Modifier.height(4.dp))
                             ChipEtiqueta("Inactiva", colorFondo = TikTokGrayLight, colorTexto = TikTokGray)
@@ -340,6 +328,7 @@ private fun ListaPromos(
 @Composable
 private fun ListaRecargos(
     recargos: List<Recargo>,
+    moneda: String,
     onEdit: (Recargo) -> Unit,
     onToggle: (Recargo) -> Unit,
     onDelete: (Recargo) -> Unit
@@ -357,17 +346,8 @@ private fun ListaRecargos(
             TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { onEdit(r) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(
-                            text = r.nombre,
-                            color = TikTokTextPrimary,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 16.sp
-                        )
-                        Text(
-                            text = Moneda.formatear(r.monto, "USD"),
-                            color = TikTokTextSecondary,
-                            fontSize = 12.sp
-                        )
+                        Text(r.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+                        Text(Moneda.formatear(r.monto, moneda), color = TikTokTextSecondary, fontSize = 12.sp)
                         if (!r.activo) {
                             Spacer(Modifier.height(4.dp))
                             ChipEtiqueta("Inactivo", colorFondo = TikTokGrayLight, colorTexto = TikTokGray)
