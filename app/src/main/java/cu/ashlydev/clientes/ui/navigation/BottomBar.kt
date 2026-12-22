@@ -38,6 +38,7 @@ private fun iconFor(route: Route): ImageVector = when (route) {
     Route.Servicios -> Icons.Filled.List
     Route.Caja -> Icons.Filled.Sell
     Route.Mas -> Icons.Filled.MoreHoriz
+    else -> Icons.Filled.Home
 }
 
 @Composable
