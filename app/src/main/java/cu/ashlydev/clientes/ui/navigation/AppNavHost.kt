@@ -24,6 +24,7 @@ import cu.ashlydev.clientes.ui.caja.CajaScreen
 import cu.ashlydev.clientes.ui.clientes.ClienteDetalleScreen
 import cu.ashlydev.clientes.ui.clientes.ClienteFormScreen
 import cu.ashlydev.clientes.ui.clientes.ClientesScreen
+import cu.ashlydev.clientes.ui.rellenos.RellenosScreen
 import cu.ashlydev.clientes.ui.servicios.ComboFormScreen
 import cu.ashlydev.clientes.ui.servicios.PromocionFormScreen
 import cu.ashlydev.clientes.ui.servicios.RecargoFormScreen
@@ -114,6 +115,10 @@ fun AppNavHost(navController: NavHostController) {
 
         composable("espera_form") {
             EsperaFormScreen(onBack = { navController.popBackStack() })
+        }
+
+        composable("rellenos") {
+            RellenosScreen(onBack = { navController.popBackStack() })
         }
     }
 }

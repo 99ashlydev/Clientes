@@ -9,6 +9,7 @@ import cu.ashlydev.clientes.data.local.entity.Servicio
 import cu.ashlydev.clientes.data.repository.CitaRepository
 import cu.ashlydev.clientes.data.repository.ClienteRepository
 import cu.ashlydev.clientes.data.repository.ServicioRepository
+import cu.ashlydev.clientes.notifications.ProgramadorRecordatorios
 import cu.ashlydev.clientes.util.Formatos
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,7 +23,7 @@ data class CitaFormState(
     val id: Long? = null,
     val clienteId: Long? = null,
     val servicioId: Long? = null,
-    val fechaInicio: Long = Formatos.inicioDelDia(System.currentTimeMillis()) + 10 * 60 * 60 * 1000L, // 10:00
+    val fechaInicio: Long = Formatos.inicioDelDia(System.currentTimeMillis()) + 10 * 60 * 60 * 1000L,
     val duracionMin: Int = 60,
     val notas: String = "",
     val estado: String = "pendiente",
@@ -38,6 +39,7 @@ class CitaFormViewModel @Inject constructor(
     private val citaRepo: CitaRepository,
     private val clienteRepo: ClienteRepository,
     private val servicioRepo: ServicioRepository,
+    private val programador: ProgramadorRecordatorios,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -75,9 +77,7 @@ class CitaFormViewModel @Inject constructor(
             }
         } else {
             if (clientePre != null) _state.value = _state.value.copy(clienteId = clientePre)
-            if (fechaPre != null) {
-                _state.value = _state.value.copy(fechaInicio = fechaPre)
-            }
+            if (fechaPre != null) _state.value = _state.value.copy(fechaInicio = fechaPre)
         }
     }
 
@@ -92,6 +92,7 @@ class CitaFormViewModel @Inject constructor(
     }
 
     fun setFecha(ts: Long) { _state.value = _state.value.copy(fechaInicio = ts) }
+
     fun setHora(h: Int, m: Int) {
         val cal = Calendar.getInstance().apply {
             timeInMillis = _state.value.fechaInicio
@@ -115,7 +116,6 @@ class CitaFormViewModel @Inject constructor(
         }
         _state.value = s.copy(guardando = true, error = null)
         viewModelScope.launch {
-            // Detectar solapamiento
             val inicio = s.fechaInicio
             val fin = inicio + s.duracionMin * 60_000L
             val existentes = citaRepo.getEntreLista(inicio - 8 * 3600_000L, fin + 8 * 3600_000L)
@@ -138,7 +138,13 @@ class CitaFormViewModel @Inject constructor(
                 notas = s.notas.trim(),
                 estado = s.estado
             )
-            if (s.id != null && s.id > 0) citaRepo.update(cita) else citaRepo.insert(cita)
+            val idFinal = if (s.id != null && s.id > 0) {
+                citaRepo.update(cita)
+                s.id!!
+            } else {
+                citaRepo.insert(cita)
+            }
+            programador.programarCita(cita.copy(id = idFinal))
             _state.value = _state.value.copy(guardando = false, guardado = true)
         }
     }

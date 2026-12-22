@@ -99,6 +99,13 @@ fun AgendaScreen(
                         modifier = Modifier.weight(1f)
                     )
                     ChipEtiqueta(
+                        texto = "Rellenos",
+                        onClick = { navController.navigate("rellenos") },
+                        colorFondo = TikTokCyan.copy(alpha = 0.2f),
+                        colorTexto = TikTokCyan
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    ChipEtiqueta(
                         texto = if (modoCalendario) "Calendario" else "Vista hoy",
                         onClick = { modoCalendario = !modoCalendario }
                     )
@@ -118,7 +125,6 @@ fun AgendaScreen(
                 )
             }
 
-            // Citas del día seleccionado
             val tituloDia = if (Formatos.inicioDelDia(System.currentTimeMillis()) == state.diaSeleccionado)
                 "Hoy · ${Formatos.fecha(state.diaSeleccionado)}"
             else Formatos.fecha(state.diaSeleccionado)
@@ -153,7 +159,6 @@ fun AgendaScreen(
                 }
             }
 
-            // Lista de espera (siempre visible abajo cuando hay items)
             if (state.espera.isNotEmpty()) {
                 Column(
                     Modifier
@@ -180,11 +185,7 @@ fun AgendaScreen(
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     if (e.notas.isNotBlank()) {
-                                        Text(
-                                            text = e.notas,
-                                            color = TikTokTextSecondary,
-                                            fontSize = 11.sp
-                                        )
+                                        Text(e.notas, color = TikTokTextSecondary, fontSize = 11.sp)
                                     }
                                 }
                                 ChipEtiqueta(
@@ -232,7 +233,7 @@ private fun CalendarioMensual(
         set(Calendar.DAY_OF_MONTH, 1)
     }
     val diasEnMes = primerDia.getActualMaximum(Calendar.DAY_OF_MONTH)
-    val diaSemanaInicio = primerDia.get(Calendar.DAY_OF_WEEK) - 1 // 0 = domingo
+    val diaSemanaInicio = primerDia.get(Calendar.DAY_OF_WEEK) - 1
     val hoy = Formatos.inicioDelDia(System.currentTimeMillis())
 
     Column(
@@ -308,11 +309,7 @@ private fun CalendarioMensual(
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Text(
                                     text = dia.toString(),
-                                    color = when {
-                                        esSel -> TikTokWhite
-                                        esHoy -> TikTokTextPrimary
-                                        else -> TikTokTextPrimary
-                                    },
+                                    color = if (esSel) TikTokWhite else TikTokTextPrimary,
                                     fontSize = 13.sp,
                                     fontWeight = if (esSel || esHoy) FontWeight.Bold else FontWeight.Normal
                                 )
@@ -369,11 +366,7 @@ private fun TarjetaCita(
                         fontSize = 13.sp
                     )
                     if (c.notas.isNotBlank()) {
-                        Text(
-                            text = c.notas,
-                            color = TikTokTextSecondary,
-                            fontSize = 12.sp
-                        )
+                        Text(c.notas, color = TikTokTextSecondary, fontSize = 12.sp)
                     }
                 }
                 ChipEtiqueta(
