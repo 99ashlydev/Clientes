@@ -26,6 +26,8 @@ import cu.ashlydev.clientes.ui.clientes.ClienteFormScreen
 import cu.ashlydev.clientes.ui.clientes.ClientesScreen
 import cu.ashlydev.clientes.ui.finanzas.FinanzasScreen
 import cu.ashlydev.clientes.ui.finanzas.GastoFormScreen
+import cu.ashlydev.clientes.ui.inventario.InventarioScreen
+import cu.ashlydev.clientes.ui.inventario.MaterialFormScreen
 import cu.ashlydev.clientes.ui.mas.MasScreen
 import cu.ashlydev.clientes.ui.rellenos.RellenosScreen
 import cu.ashlydev.clientes.ui.servicios.ComboFormScreen
@@ -136,8 +138,24 @@ fun AppNavHost(navController: NavHostController) {
             GastoFormScreen(onBack = { navController.popBackStack() })
         }
 
-        // Otros (placeholders hasta Pack 9/10)
-        composable("inventario") { SectionScreen("Inventario") }
+        // Inventario
+        composable("inventario") {
+            InventarioScreen(
+                navController = navController,
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = "material_form?materialId={materialId}",
+            arguments = listOf(navArgument("materialId") {
+                type = NavType.StringType; nullable = true; defaultValue = null
+            })
+        ) {
+            MaterialFormScreen(onBack = { navController.popBackStack() })
+        }
+
+        // Ajustes (Pack 10)
         composable("ajustes") { SectionScreen("Ajustes") }
     }
 }
