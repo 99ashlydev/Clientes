@@ -66,26 +66,26 @@ fun InicioScreen(
             )
         }
 
-        // Ingresos del día y del mes
+        // Ingresos del día y del mes (cifra arriba, etiqueta abajo)
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TarjetaTikTok(Modifier.weight(1f)) {
-                    Text("Hoy", color = TikTokTextSecondary, fontSize = 12.sp)
                     Text(
                         text = Moneda.formatear(state.ingresosHoy, moneda),
                         color = TikTokCyan,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp
                     )
+                    Text("Hoy", color = TikTokTextSecondary, fontSize = 12.sp)
                 }
                 TarjetaTikTok(Modifier.weight(1f)) {
-                    Text("Mes", color = TikTokTextSecondary, fontSize = 12.sp)
                     Text(
                         text = Moneda.formatear(state.ingresosMes, moneda),
                         color = TikTokTextPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 18.sp
                     )
+                    Text("Mes", color = TikTokTextSecondary, fontSize = 12.sp)
                 }
             }
         }
@@ -94,13 +94,13 @@ fun InicioScreen(
         item {
             TarjetaTikTok(Modifier.fillMaxWidth()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Ganancia neta del mes", color = TikTokTextSecondary, fontSize = 12.sp)
                     Text(
                         text = Moneda.formatear(state.gananciaMes, moneda),
                         color = if (state.gananciaMes >= 0) TikTokCyan else TikTokPink,
                         fontWeight = FontWeight.Bold,
                         fontSize = 20.sp
                     )
+                    Text("Ganancia neta del mes", color = TikTokTextSecondary, fontSize = 12.sp)
                     Text(
                         text = "Ingresos ${Moneda.formatear(state.ingresosMes, moneda)} · Gastos ${Moneda.formatear(state.gastosMes, moneda)}",
                         color = TikTokTextSecondary,
@@ -127,7 +127,7 @@ fun InicioScreen(
                     sub = "pendientes",
                     color = if (state.deudasPendientes > 0) TikTokPink else TikTokCyan,
                     modifier = Modifier.weight(1f),
-                    onClick = { navController.navigate("caja") }
+                    onClick = { navController.navigate("deudas") }
                 )
             }
         }
@@ -137,13 +137,13 @@ fun InicioScreen(
             TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { navController.navigate("clientes") }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Clientas activas", color = TikTokTextSecondary, fontSize = 12.sp)
                         Text(
                             text = state.clientasActivas.toString(),
                             color = TikTokTextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp
                         )
+                        Text("Clientas activas", color = TikTokTextSecondary, fontSize = 12.sp)
                     }
                     ChipEtiqueta("Ver todas")
                 }
@@ -197,13 +197,11 @@ fun InicioScreen(
                             colorFondo = when (item.cita.estado) {
                                 "confirmada" -> TikTokCyan.copy(alpha = 0.15f)
                                 "completada" -> TikTokPink.copy(alpha = 0.15f)
-                                "cancelada" -> TikTokGray.copy(alpha = 0.15f)
                                 else -> TikTokGray.copy(alpha = 0.15f)
                             },
                             colorTexto = when (item.cita.estado) {
                                 "confirmada" -> TikTokCyan
                                 "completada" -> TikTokPink
-                                "cancelada" -> TikTokGray
                                 else -> TikTokGray
                             }
                         )
@@ -225,8 +223,8 @@ private fun TarjetaAlerta(
 ) {
     TarjetaTikTok(modifier, onClick = onClick) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(titulo, color = TikTokTextSecondary, fontSize = 12.sp)
             Text(valor, color = color, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+            Text(titulo, color = TikTokTextSecondary, fontSize = 12.sp)
             Text(sub, color = TikTokTextSecondary, fontSize = 11.sp)
         }
     }

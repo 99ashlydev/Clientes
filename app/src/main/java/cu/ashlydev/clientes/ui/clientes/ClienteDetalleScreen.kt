@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -38,6 +39,7 @@ import cu.ashlydev.clientes.ui.components.TarjetaTikTok
 import cu.ashlydev.clientes.ui.theme.TikTokBackground
 import cu.ashlydev.clientes.ui.theme.TikTokCyan
 import cu.ashlydev.clientes.ui.theme.TikTokPink
+import cu.ashlydev.clientes.ui.theme.TikTokSurface
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
 import cu.ashlydev.clientes.util.Formatos
@@ -85,6 +87,7 @@ fun ClienteDetalleScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.weight(1f)
         ) {
+            // Acciones rápidas
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChipEtiqueta(
@@ -106,14 +109,24 @@ fun ClienteDetalleScreen(
                 }
             }
 
+            // Info cliente
             item {
                 TarjetaTikTok(Modifier.fillMaxWidth()) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AvatarInicial(nombre = c.nombre)
                         Column(Modifier.padding(start = 12.dp)) {
-                            Text(c.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(
+                                text = c.nombre,
+                                color = TikTokTextPrimary,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp
+                            )
                             if (c.telefono.isNotBlank()) {
-                                Text(c.telefono, color = TikTokTextSecondary, fontSize = 13.sp)
+                                Text(
+                                    text = c.telefono,
+                                    color = TikTokTextSecondary,
+                                    fontSize = 13.sp
+                                )
                             }
                         }
                     }
@@ -143,10 +156,12 @@ fun ClienteDetalleScreen(
                             onClick = {
                                 fechaRellenoInput = if (c.fechaProximoRelleno != null) {
                                     val cal = Calendar.getInstance().apply { timeInMillis = c.fechaProximoRelleno!! }
-                                    String.format("%02d/%02d/%04d",
+                                    String.format(
+                                        "%02d/%02d/%04d",
                                         cal.get(Calendar.DAY_OF_MONTH),
                                         cal.get(Calendar.MONTH) + 1,
-                                        cal.get(Calendar.YEAR))
+                                        cal.get(Calendar.YEAR)
+                                    )
                                 } else ""
                                 mostrarDialogoRelleno = true
                             },
@@ -156,20 +171,35 @@ fun ClienteDetalleScreen(
                     }
                     if (c.notas.isNotBlank()) {
                         Spacer(Modifier.height(6.dp))
-                        Text("Notas: ${c.notas}", color = TikTokTextPrimary, fontSize = 13.sp)
+                        Text(
+                            text = "Notas: ${c.notas}",
+                            color = TikTokTextPrimary,
+                            fontSize = 13.sp
+                        )
                     }
                 }
             }
 
+            // Stats
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     TarjetaTikTok(Modifier.weight(1f)) {
+                        Text(
+                            text = Moneda.formatear(state.totalGastado, moneda),
+                            color = TikTokTextPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
                         Text("Total gastado", color = TikTokTextSecondary, fontSize = 12.sp)
-                        Text(Moneda.formatear(state.totalGastado, moneda), color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                     TarjetaTikTok(Modifier.weight(1f)) {
+                        Text(
+                            text = state.cantidadServicios.toString(),
+                            color = TikTokTextPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
                         Text("Servicios", color = TikTokTextSecondary, fontSize = 12.sp)
-                        Text(state.cantidadServicios.toString(), color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                     }
                 }
             }
@@ -177,25 +207,35 @@ fun ClienteDetalleScreen(
             if (state.deudaTotal > 0) {
                 item {
                     TarjetaTikTok(Modifier.fillMaxWidth()) {
-                        Text("Deuda pendiente", color = TikTokTextSecondary, fontSize = 12.sp)
                         Text(
                             text = Moneda.formatear(state.deudaTotal, moneda),
                             color = TikTokPink,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp
                         )
+                        Text("Deuda pendiente", color = TikTokTextSecondary, fontSize = 12.sp)
                     }
                 }
             }
 
+            // Historial
             item {
-                Text("Historial de pagos", color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Text(
+                    text = "Historial de pagos",
+                    color = TikTokTextPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp
+                )
             }
 
             if (state.pagos.isEmpty()) {
                 item {
                     TarjetaTikTok(Modifier.fillMaxWidth()) {
-                        Text("Sin pagos registrados todavía", color = TikTokTextSecondary, fontSize = 13.sp)
+                        Text(
+                            text = "Sin pagos registrados todavía",
+                            color = TikTokTextSecondary,
+                            fontSize = 13.sp
+                        )
                     }
                 }
             } else {
@@ -206,13 +246,31 @@ fun ClienteDetalleScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(Formatos.fechaHora(pago.fechaHora), color = TikTokTextSecondary, fontSize = 12.sp)
-                                Text("Método: ${pago.metodoPago}", color = TikTokTextPrimary, fontSize = 13.sp)
+                                Text(
+                                    text = Formatos.fechaHora(pago.fechaHora),
+                                    color = TikTokTextSecondary,
+                                    fontSize = 12.sp
+                                )
+                                Text(
+                                    text = "Método: ${pago.metodoPago}",
+                                    color = TikTokTextPrimary,
+                                    fontSize = 13.sp
+                                )
                                 if (pago.montoDeuda > 0) {
-                                    Text("Deuda: ${Moneda.formatear(pago.montoDeuda, moneda)}", color = TikTokPink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        text = "Deuda: ${Moneda.formatear(pago.montoDeuda, moneda)}",
+                                        color = TikTokPink,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
                                 }
                             }
-                            Text(Moneda.formatear(pago.total, moneda), color = TikTokTextPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                            Text(
+                                text = Moneda.formatear(pago.total, moneda),
+                                color = TikTokTextPrimary,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 16.sp
+                            )
                         }
                     }
                 }
@@ -228,7 +286,7 @@ fun ClienteDetalleScreen(
                 Column {
                     Text("Escribe la fecha en formato DD/MM/AAAA", color = TikTokTextSecondary, fontSize = 13.sp)
                     Spacer(Modifier.height(8.dp))
-                    androidx.compose.material3.OutlinedTextField(
+                    OutlinedTextField(
                         value = fechaRellenoInput,
                         onValueChange = { fechaRellenoInput = it },
                         label = { Text("Fecha") },
@@ -266,7 +324,7 @@ fun ClienteDetalleScreen(
                     Text("Cancelar", color = TikTokTextSecondary)
                 }
             },
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface
+            containerColor = TikTokSurface
         )
     }
 }

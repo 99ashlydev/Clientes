@@ -24,11 +24,14 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // Usa la firma debug automática (no necesita keystore nuevo)
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 

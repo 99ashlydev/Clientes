@@ -50,20 +50,21 @@ class InicioViewModel @Inject constructor(
     val moneda: StateFlow<String> = ajustes.moneda
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "USD")
 
-    private val ahora = System.currentTimeMillis()
-    private val inicioHoy = Formatos.inicioDelDia(ahora)
-    private val finHoy = Formatos.finDelDia(ahora)
-    private val inicioMes = Formatos.inicioDeMes(ahora)
-    private val finSemanaRelleno = Formatos.sumarDias(ahora, 7)
+    // Usamos Long.MAX_VALUE como "hasta" para no perder pagos nuevos
+    // (Room re-evalúa el Flow cada vez que la tabla cambia)
+    private val inicioHoy = Formatos.inicioDelDia(System.currentTimeMillis())
+    private val finHoy = Formatos.finDelDia(System.currentTimeMillis())
+    private val inicioMes = Formatos.inicioDeMes(System.currentTimeMillis())
+    private val finSemanaRelleno = Formatos.sumarDias(System.currentTimeMillis(), 7)
 
     private val citasFlow = citaRepo.getEntre(inicioHoy, finHoy)
     private val clientesFlow = clienteRepo.getAll()
     private val pagosHoyFlow = pagoRepo.getEntre(inicioHoy, finHoy)
-    private val pagosMesFlow = pagoRepo.getEntre(inicioMes, ahora)
-    private val gastosMesFlow = gastoRepo.getEntre(inicioMes, ahora)
+    private val pagosMesFlow = pagoRepo.getEntre(inicioMes, Long.MAX_VALUE)
+    private val gastosMesFlow = gastoRepo.getEntre(inicioMes, Long.MAX_VALUE)
     private val deudasFlow = pagoRepo.getConDeuda()
-    private val rellenosFlow = clienteRepo.getRellenosEntre(ahora, finSemanaRelleno)
-    private val atrasadosFlow = clienteRepo.getRellenosAtrasados(ahora)
+    private val rellenosFlow = clienteRepo.getRellenosEntre(System.currentTimeMillis(), finSemanaRelleno)
+    private val atrasadosFlow = clienteRepo.getRellenosAtrasados(System.currentTimeMillis())
     private val nombreFlow = ajustes.nombreNegocio
 
     private val base1 = combine(citasFlow, clientesFlow, pagosHoyFlow) { citas, clientes, pagosHoy ->

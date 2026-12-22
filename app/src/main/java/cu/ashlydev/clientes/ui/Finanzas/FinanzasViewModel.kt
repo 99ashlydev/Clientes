@@ -55,10 +55,10 @@ class FinanzasViewModel @Inject constructor(
         val ahora = System.currentTimeMillis()
         val (desde, hasta) = when (periodo) {
             "hoy" -> Formatos.inicioDelDia(ahora) to Formatos.finDelDia(ahora)
-            "semana" -> Formatos.inicioDeSemana(ahora) to ahora
-            "mes" -> Formatos.inicioDeMes(ahora) to ahora
-            "ano" -> Formatos.inicioDeMes(Formatos.sumarDias(ahora, -365)) to ahora
-            else -> Formatos.inicioDeMes(ahora) to ahora
+            "semana" -> Formatos.inicioDeSemana(ahora) to Long.MAX_VALUE
+            "mes" -> Formatos.inicioDeMes(ahora) to Long.MAX_VALUE
+            "ano" -> Formatos.inicioDeMes(Formatos.sumarDias(ahora, -365)) to Long.MAX_VALUE
+            else -> Formatos.inicioDeMes(ahora) to Long.MAX_VALUE
         }
 
         _state.value = _state.value.copy(periodo = periodo, cargando = true)

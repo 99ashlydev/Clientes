@@ -4,10 +4,13 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.app.NotificationCompat
 import cu.ashlydev.clientes.ClientesApp
 import cu.ashlydev.clientes.MainActivity
-import cu.ashlydev.clientes.R
 
 object Notificaciones {
 
@@ -20,7 +23,7 @@ object Notificaciones {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notif = NotificationCompat.Builder(context, ClientesApp.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(iconoNotificacion())
             .setContentTitle("Cita mañana")
             .setContentText("$clienteNombre a las $hora")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -40,7 +43,7 @@ object Notificaciones {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notif = NotificationCompat.Builder(context, ClientesApp.CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setSmallIcon(iconoNotificacion())
             .setContentTitle("Rellenos pendientes ($cantidad)")
             .setContentText(nombres)
             .setStyle(NotificationCompat.BigTextStyle().bigText(nombres))
@@ -50,5 +53,9 @@ object Notificaciones {
             .build()
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.notify(2000, notif)
+    }
+
+    private fun iconoNotificacion(): Int {
+        return android.R.drawable.ic_dialog_info
     }
 }

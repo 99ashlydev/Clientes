@@ -8,10 +8,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Sell
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import cu.ashlydev.clientes.ui.theme.TikTokGray
@@ -35,8 +36,8 @@ private fun iconFor(route: Route): ImageVector = when (route) {
     Route.Inicio -> Icons.Filled.Home
     Route.Agenda -> Icons.Filled.CalendarMonth
     Route.Clientes -> Icons.Filled.People
-    Route.Servicios -> Icons.Filled.List
-    Route.Caja -> Icons.Filled.Sell
+    Route.Servicios -> Icons.Outlined.Category
+    Route.Caja -> Icons.Outlined.AccountBalanceWallet
     Route.Mas -> Icons.Filled.MoreHoriz
     else -> Icons.Filled.Home
 }
@@ -55,12 +56,13 @@ fun BottomBar(navController: NavHostController) {
             NavigationBarItem(
                 selected = selected,
                 onClick = {
-                    if (!selected) {
-                        navController.navigate(route.route) {
-                            popUpTo(navController.graph.startDestinationId) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+                    // SIEMPRE navega al inicio de la sección (aunque ya estés en ella)
+                    navController.navigate(route.route) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
                         }
+                        launchSingleTop = true
+                        restoreState = true
                     }
                 },
                 icon = {
