@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,10 +45,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import cu.ashlydev.clientes.ui.navigation.AppNavHost
 import cu.ashlydev.clientes.ui.navigation.BottomBar
-import cu.ashlydev.clientes.ui.navigation.bottomRoutes
+import cu.ashlydev.clientes.ui.navigation.Route
 import cu.ashlydev.clientes.ui.theme.ClientesTheme
 import cu.ashlydev.clientes.ui.theme.TikTokSurface
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
@@ -90,8 +91,16 @@ fun ClientesAppRoot() {
         }
     }
 
-    val currentRoute = navController.currentBackStackEntry?.destination?.route
-    val esSeccionPrincipal = bottomRoutes.any { it.route == currentRoute }
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    val rutasConBottomBar = listOf(
+        Route.Inicio.route,
+        Route.Agenda.route,
+        Route.Clientes.route,
+        Route.Servicios.route
+    )
+    val esSeccionPrincipal = currentRoute != null && rutasConBottomBar.contains(currentRoute)
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -115,15 +124,24 @@ fun ClientesAppRoot() {
             onDismiss = { mostrarModalCrear = false },
             onNuevaClienta = {
                 mostrarModalCrear = false
-                navController.navigate("cliente_form")
+                navController.navigate("cliente_form") {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
             },
             onNuevaCita = {
                 mostrarModalCrear = false
-                navController.navigate("cita_form")
+                navController.navigate("cita_form") {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
             },
             onNuevaDeuda = {
                 mostrarModalCrear = false
-                navController.navigate("deudas")
+                navController.navigate("deudas") {
+                    popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                    launchSingleTop = true
+                }
             }
         )
     }
