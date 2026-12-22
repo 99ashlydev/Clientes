@@ -49,12 +49,10 @@ fun BottomBar(
         containerColor = TikTokSurface,
         contentColor = TikTokTextPrimary
     ) {
-        // Primeros 2 items
         bottomRoutes.take(2).forEach { route ->
             BarraItem(route, currentRoute, navController, iconFor(route))
         }
 
-        // Botón central negro (estilo TikTok)
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -76,7 +74,6 @@ fun BottomBar(
             }
         }
 
-        // Últimos 2 items
         bottomRoutes.drop(2).forEach { route ->
             BarraItem(route, currentRoute, navController, iconFor(route))
         }

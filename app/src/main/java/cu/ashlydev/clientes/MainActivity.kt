@@ -9,6 +9,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,6 +52,7 @@ import cu.ashlydev.clientes.ui.navigation.AppNavHost
 import cu.ashlydev.clientes.ui.navigation.BottomBar
 import cu.ashlydev.clientes.ui.navigation.Route
 import cu.ashlydev.clientes.ui.theme.ClientesTheme
+import cu.ashlydev.clientes.ui.theme.TikTokBackground
 import cu.ashlydev.clientes.ui.theme.TikTokSurface
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
@@ -102,20 +103,21 @@ fun ClientesAppRoot() {
     )
     val esSeccionPrincipal = currentRoute != null && rutasConBottomBar.contains(currentRoute)
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        bottomBar = {
-            if (esSeccionPrincipal) {
-                BottomBar(navController) { mostrarModalCrear = true }
-            }
-        }
-    ) { innerPadding ->
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(TikTokBackground)
+    ) {
         Box(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
+                .fillMaxWidth()
+                .weight(1f)
         ) {
             AppNavHost(navController)
+        }
+
+        if (esSeccionPrincipal) {
+            BottomBar(navController) { mostrarModalCrear = true }
         }
     }
 
@@ -159,21 +161,9 @@ private fun ModalCrear(
         title = { Text("¿Qué quieres crear?", color = TikTokTextPrimary) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                OpcionCrear(
-                    icono = Icons.Outlined.PersonAdd,
-                    titulo = "Nueva clienta",
-                    onClick = onNuevaClienta
-                )
-                OpcionCrear(
-                    icono = Icons.Outlined.CalendarMonth,
-                    titulo = "Nueva cita",
-                    onClick = onNuevaCita
-                )
-                OpcionCrear(
-                    icono = Icons.Outlined.MoneyOff,
-                    titulo = "Nueva deuda",
-                    onClick = onNuevaDeuda
-                )
+                OpcionCrear(Icons.Outlined.PersonAdd, "Nueva clienta", onNuevaClienta)
+                OpcionCrear(Icons.Outlined.CalendarMonth, "Nueva cita", onNuevaCita)
+                OpcionCrear(Icons.Outlined.MoneyOff, "Nueva deuda", onNuevaDeuda)
             }
         },
         confirmButton = {},
