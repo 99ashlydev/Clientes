@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cu.ashlydev.clientes.data.local.entity.Combo
 import cu.ashlydev.clientes.data.local.entity.Cliente
+import cu.ashlydev.clientes.data.local.entity.Deuda
 import cu.ashlydev.clientes.data.local.entity.Pago
 import cu.ashlydev.clientes.data.local.entity.PagoDetalle
 import cu.ashlydev.clientes.data.local.entity.Promocion
@@ -13,6 +14,7 @@ import cu.ashlydev.clientes.data.local.entity.Servicio
 import cu.ashlydev.clientes.data.local.entity.Variante
 import cu.ashlydev.clientes.data.prefs.AjustesStore
 import cu.ashlydev.clientes.data.repository.ClienteRepository
+import cu.ashlydev.clientes.data.repository.DeudaRepository
 import cu.ashlydev.clientes.data.repository.MaterialRepository
 import cu.ashlydev.clientes.data.repository.PagoRepository
 import cu.ashlydev.clientes.data.repository.ServicioRepository
@@ -70,6 +72,7 @@ class CajaViewModel @Inject constructor(
     private val servicioRepo: ServicioRepository,
     private val pagoRepo: PagoRepository,
     private val materialRepo: MaterialRepository,
+    private val deudaRepo: DeudaRepository,
     private val ajustes: AjustesStore,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -87,7 +90,6 @@ class CajaViewModel @Inject constructor(
         viewModelScope.launch {
             clienteRepo.getAll().collect { lista ->
                 _state.value = _state.value.copy(clientes = lista)
-                // Si venía clienteId precargado y aún no lo hemos aplicado, aplicarlo
                 if (clienteIdPre != null && _state.value.clienteId == null) {
                     _state.value = _state.value.copy(clienteId = clienteIdPre)
                 }
@@ -96,12 +98,9 @@ class CajaViewModel @Inject constructor(
         viewModelScope.launch {
             servicioRepo.getServiciosActivos().collect { lista ->
                 _state.value = _state.value.copy(servicios = lista)
-                // Si venía servicioId precargado y aún no hay líneas, precargarlo
                 if (servicioIdPre != null && _state.value.lineas.isEmpty()) {
                     val s = lista.firstOrNull { it.id == servicioIdPre }
-                    if (s != null) {
-                        solicitarServicio(s)
-                    }
+                    if (s != null) solicitarServicio(s)
                 }
             }
         }
@@ -192,6 +191,7 @@ class CajaViewModel @Inject constructor(
     fun setMontoPagado(v: String) {
         if (v.isEmpty() || v.matches(Regex("\\d*\\.?\\d*"))) {
             _state.value = _state.value.copy(montoPagado = v)
+            recalcular(_state.value)
         }
     }
 
@@ -220,7 +220,7 @@ class CajaViewModel @Inject constructor(
             else -> 0.0
         }
         val total = (baseConRecargos - descuento + s.propina).coerceAtLeast(0.0)
-        val pagado = s.montoPagado.toDoubleOrNull() ?: total
+        val pagado = if (s.montoPagado.isBlank()) total else (s.montoPagado.toDoubleOrNull() ?: total)
         val deuda = (total - pagado).coerceAtLeast(0.0)
 
         _state.value = s.copy(
@@ -242,7 +242,7 @@ class CajaViewModel @Inject constructor(
             _state.value = s.copy(error = "Agrega al menos un servicio")
             return
         }
-        val pagado = s.montoPagado.toDoubleOrNull() ?: s.total
+        val pagado = if (s.montoPagado.isBlank()) s.total else (s.montoPagado.toDoubleOrNull() ?: s.total)
         _state.value = s.copy(guardando = true, error = null)
 
         viewModelScope.launch {
@@ -273,6 +273,17 @@ class CajaViewModel @Inject constructor(
                     )
                 )
                 if (l.servicioId != null) consumirMaterialesDeServicio(l.servicioId)
+            }
+
+            // 🔑 Si hay deuda, crear automáticamente un registro en la tabla `deudas`
+            if (s.montoDeuda > 0.0) {
+                deudaRepo.insert(
+                    Deuda(
+                        clienteId = s.clienteId!!,
+                        monto = s.montoDeuda,
+                        notas = "Deuda de cobro #$pagoId"
+                    )
+                )
             }
 
             val cliente = clienteRepo.getById(s.clienteId!!)
