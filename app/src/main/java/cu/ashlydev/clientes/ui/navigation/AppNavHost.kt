@@ -1,10 +1,10 @@
 package cu.ashlydev.clientes.ui.navigation
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -15,9 +15,9 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
-import cu.ashlydev.clientes.ui.theme.TikTokBlack
-import cu.ashlydev.clientes.ui.theme.TikTokCyan
-import cu.ashlydev.clientes.ui.theme.TikTokWhite
+import cu.ashlydev.clientes.ui.theme.TikTokBackground
+import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
+import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
 
 @Composable
 fun AppNavHost(navController: NavHostController) {
@@ -26,37 +26,40 @@ fun AppNavHost(navController: NavHostController) {
         startDestination = Route.Inicio.route,
         modifier = Modifier
             .fillMaxSize()
-            .background(TikTokBlack)
+            .background(TikTokBackground)
     ) {
-        composable(Route.Inicio.route) { PlaceholderScreen("Inicio") }
-        composable(Route.Agenda.route) { PlaceholderScreen("Agenda") }
-        composable(Route.Clientes.route) { PlaceholderScreen("Clientes") }
-        composable(Route.Servicios.route) { PlaceholderScreen("Servicios") }
-        composable(Route.Caja.route) { PlaceholderScreen("Caja") }
-        composable(Route.Mas.route) { PlaceholderScreen("Más") }
+        composable(Route.Inicio.route) { SectionScreen("Inicio") }
+        composable(Route.Agenda.route) { SectionScreen("Agenda") }
+        composable(Route.Clientes.route) { SectionScreen("Clientes") }
+        composable(Route.Servicios.route) { SectionScreen("Servicios") }
+        composable(Route.Caja.route) { SectionScreen("Caja") }
+        composable(Route.Mas.route) { SectionScreen("Más") }
     }
 }
 
 @Composable
-private fun PlaceholderScreen(title: String) {
+private fun SectionScreen(title: String) {
     Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
+        modifier = Modifier
+            .fillMaxSize()
+            .background(TikTokBackground)
+            .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalAlignment = Alignment.Start,
+            modifier = Modifier.fillMaxSize()
         ) {
             Text(
                 text = title,
-                color = TikTokWhite,
+                color = TikTokTextPrimary,
                 fontSize = 28.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
                 text = "Próximamente",
-                color = TikTokCyan,
-                fontSize = 14.sp
+                color = TikTokTextSecondary,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(top = 4.dp)
             )
         }
     }

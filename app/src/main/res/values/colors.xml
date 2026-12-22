@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="tiktok_black">#FF000000</color>
-    <color name="tiktok_surface">#FF121212</color>
-    <color name="tiktok_surface_elevated">#FF1C1C1E</color>
+    <color name="tiktok_background">#FFF1F1F2</color>
+    <color name="tiktok_surface">#FFFFFFFF</color>
+    <color name="tiktok_text_primary">#FF161823</color>
     <color name="tiktok_cyan">#FF25F4EE</color>
     <color name="tiktok_pink">#FFFE2C55</color>
-    <color name="tiktok_white">#FFFFFFFF</color>
-    <color name="tiktok_gray">#FFA0A0A0</color>
 </resources>

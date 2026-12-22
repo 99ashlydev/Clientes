@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Clientes" parent="android:Theme.Material.NoActionBar">
-        <item name="android:statusBarColor">@color/tiktok_black</item>
-        <item name="android:navigationBarColor">@color/tiktok_black</item>
-        <item name="android:windowBackground">@color/tiktok_black</item>
+    <style name="Theme.Clientes" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/tiktok_background</item>
+        <item name="android:navigationBarColor">@color/tiktok_surface</item>
+        <item name="android:windowBackground">@color/tiktok_background</item>
     </style>
 </resources>
