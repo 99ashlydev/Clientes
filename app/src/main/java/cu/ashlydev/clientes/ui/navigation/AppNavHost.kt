@@ -17,6 +17,9 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import cu.ashlydev.clientes.ui.agenda.AgendaScreen
+import cu.ashlydev.clientes.ui.agenda.CitaFormScreen
+import cu.ashlydev.clientes.ui.agenda.EsperaFormScreen
 import cu.ashlydev.clientes.ui.clientes.ClienteDetalleScreen
 import cu.ashlydev.clientes.ui.clientes.ClienteFormScreen
 import cu.ashlydev.clientes.ui.clientes.ClientesScreen
@@ -40,7 +43,7 @@ fun AppNavHost(navController: NavHostController) {
             .background(TikTokBackground)
     ) {
         composable(Route.Inicio.route) { SectionScreen("Inicio") }
-        composable(Route.Agenda.route) { SectionScreen("Agenda") }
+        composable(Route.Agenda.route) { AgendaScreen(navController) }
         composable(Route.Clientes.route) { ClientesScreen(navController) }
         composable(Route.Servicios.route) { ServiciosScreen(navController) }
         composable(Route.Caja.route) { SectionScreen("Caja") }
@@ -50,13 +53,9 @@ fun AppNavHost(navController: NavHostController) {
         composable(
             route = "cliente_form?clienteId={clienteId}",
             arguments = listOf(navArgument("clienteId") {
-                type = NavType.StringType
-                nullable = true
-                defaultValue = null
+                type = NavType.StringType; nullable = true; defaultValue = null
             })
-        ) {
-            ClienteFormScreen(onBack = { navController.popBackStack() })
-        }
+        ) { ClienteFormScreen(onBack = { navController.popBackStack() }) }
 
         composable(
             route = "cliente_detalle/{clienteId}",
@@ -72,52 +71,48 @@ fun AppNavHost(navController: NavHostController) {
         composable(
             route = "servicio_form?servicioId={servicioId}",
             arguments = listOf(navArgument("servicioId") {
-                type = NavType.StringType
-                nullable = true
-                defaultValue = null
+                type = NavType.StringType; nullable = true; defaultValue = null
             })
-        ) {
-            ServicioFormScreen(onBack = { navController.popBackStack() })
-        }
+        ) { ServicioFormScreen(onBack = { navController.popBackStack() }) }
 
         composable(
             route = "combo_form?comboId={comboId}",
             arguments = listOf(navArgument("comboId") {
-                type = NavType.StringType
-                nullable = true
-                defaultValue = null
+                type = NavType.StringType; nullable = true; defaultValue = null
             })
-        ) {
-            ComboFormScreen(onBack = { navController.popBackStack() })
-        }
+        ) { ComboFormScreen(onBack = { navController.popBackStack() }) }
 
         composable(
             route = "variantes/{servicioId}",
             arguments = listOf(navArgument("servicioId") { type = NavType.StringType })
-        ) {
-            VariantesScreen(onBack = { navController.popBackStack() })
-        }
+        ) { VariantesScreen(onBack = { navController.popBackStack() }) }
 
         composable(
             route = "promocion_form?promoId={promoId}",
             arguments = listOf(navArgument("promoId") {
-                type = NavType.StringType
-                nullable = true
-                defaultValue = null
+                type = NavType.StringType; nullable = true; defaultValue = null
             })
-        ) {
-            PromocionFormScreen(onBack = { navController.popBackStack() })
-        }
+        ) { PromocionFormScreen(onBack = { navController.popBackStack() }) }
 
         composable(
             route = "recargo_form?recargoId={recargoId}",
             arguments = listOf(navArgument("recargoId") {
-                type = NavType.StringType
-                nullable = true
-                defaultValue = null
+                type = NavType.StringType; nullable = true; defaultValue = null
             })
-        ) {
-            RecargoFormScreen(onBack = { navController.popBackStack() })
+        ) { RecargoFormScreen(onBack = { navController.popBackStack() }) }
+
+        // Agenda
+        composable(
+            route = "cita_form?citaId={citaId}&clienteId={clienteId}&fecha={fecha}",
+            arguments = listOf(
+                navArgument("citaId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("clienteId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("fecha") { type = NavType.StringType; nullable = true; defaultValue = null }
+            )
+        ) { CitaFormScreen(onBack = { navController.popBackStack() }) }
+
+        composable("espera_form") {
+            EsperaFormScreen(onBack = { navController.popBackStack() })
         }
     }
 }
@@ -130,22 +125,9 @@ private fun SectionScreen(title: String) {
             .background(TikTokBackground)
             .padding(horizontal = 16.dp, vertical = 20.dp)
     ) {
-        Column(
-            horizontalAlignment = Alignment.Start,
-            modifier = Modifier.fillMaxSize()
-        ) {
-            Text(
-                text = title,
-                color = TikTokTextPrimary,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Próximamente",
-                color = TikTokTextSecondary,
-                fontSize = 14.sp,
-                modifier = Modifier.padding(top = 4.dp)
-            )
+        Column(horizontalAlignment = Alignment.Start, modifier = Modifier.fillMaxSize()) {
+            Text(text = title, color = TikTokTextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+            Text(text = "Próximamente", color = TikTokTextSecondary, fontSize = 14.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }

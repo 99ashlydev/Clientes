@@ -35,6 +35,12 @@ sealed class Route(val route: String, val label: String) {
         fun crear() = "recargo_form"
         fun editar(id: Long) = "recargo_form?recargoId=$id"
     }
+
+    data object CitaForm : Route("cita_form?citaId={citaId}", "Formulario cita") {
+        fun crear() = "cita_form"
+        fun editar(id: Long) = "cita_form?citaId=$id"
+    }
+    data object EsperaForm : Route("espera_form", "Lista de espera")
 }
 
 val bottomRoutes = listOf(
