@@ -12,9 +12,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Inventory
-import androidx.compose.material.icons.filled.MonetizationOn
 import androidx.compose.material.icons.filled.MoneyOff
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -45,10 +44,21 @@ fun MasScreen(navController: NavHostController) {
         Text("Más", color = TikTokTextPrimary, fontSize = 28.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(16.dp))
 
-        ItemMenu(Icons.Filled.MonetizationOn, "Finanzas", { navController.navigate("finanzas") })
+        ItemMenu(Icons.Filled.Assessment, "Finanzas", { navController.navigate("finanzas") })
         ItemMenu(Icons.Filled.MoneyOff, "Deudas", { navController.navigate("deudas") })
-        ItemMenu(Icons.Filled.Inventory, "Inventario", { navController.navigate("inventario") })
         ItemMenu(Icons.Filled.Settings, "Ajustes", { navController.navigate("ajustes") })
+
+        Spacer(Modifier.weight(1f))
+
+        Text(
+            text = "Copyright AshlyDev 2027",
+            color = TikTokGray,
+            fontSize = 12.sp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+        )
     }
 }
 

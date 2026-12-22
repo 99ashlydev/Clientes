@@ -2,11 +2,13 @@ package cu.ashlydev.clientes.ui.deudas
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import cu.ashlydev.clientes.data.local.entity.Pago
+import cu.ashlydev.clientes.data.local.entity.Cliente
+import cu.ashlydev.clientes.data.local.entity.Deuda
 import cu.ashlydev.clientes.data.repository.ClienteRepository
-import cu.ashlydev.clientes.data.repository.PagoRepository
+import cu.ashlydev.clientes.data.repository.DeudaRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -14,19 +16,21 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class DeudaItem(
-    val pago: Pago,
+    val deuda: Deuda,
     val nombreCliente: String,
     val telefono: String
 )
 
 data class DeudasUiState(
     val deudas: List<DeudaItem> = emptyList(),
-    val totalDeuda: Double = 0.0
+    val clientes: List<Cliente> = emptyList(),
+    val totalDeuda: Double = 0.0,
+    val mostrarFormulario: Boolean = false
 )
 
 @HiltViewModel
 class DeudasViewModel @Inject constructor(
-    private val pagoRepo: PagoRepository,
+    private val deudaRepo: DeudaRepository,
     private val clienteRepo: ClienteRepository
 ) : ViewModel() {
 
@@ -35,30 +39,42 @@ class DeudasViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            pagoRepo.getConDeuda().collect { pagos ->
+            deudaRepo.getPendientes().collect { deudas ->
                 val clientes = clienteRepo.getAll().first()
                 val mapa = clientes.associateBy { it.id }
-                val items = pagos.map { p ->
-                    val c = mapa[p.clienteId]
+                val items = deudas.map { d ->
+                    val c = mapa[d.clienteId]
                     DeudaItem(
-                        pago = p,
-                        nombreCliente = c?.nombre ?: "Cliente #${p.clienteId}",
+                        deuda = d,
+                        nombreCliente = c?.nombre ?: "Cliente #${d.clienteId}",
                         telefono = c?.telefono ?: ""
                     )
                 }
-                _state.value = DeudasUiState(
+                _state.value = _state.value.copy(
                     deudas = items,
-                    totalDeuda = pagos.sumOf { it.montoDeuda }
+                    clientes = clientes,
+                    totalDeuda = deudas.sumOf { it.monto }
                 )
             }
         }
     }
 
-    fun marcarComoPagada(pago: Pago) {
+    fun abrirFormulario() { _state.value = _state.value.copy(mostrarFormulario = true) }
+    fun cerrarFormulario() { _state.value = _state.value.copy(mostrarFormulario = false) }
+
+    fun agregarDeuda(clienteId: Long, monto: Double, notas: String) {
+        if (monto <= 0.0) return
         viewModelScope.launch {
-            // Actualiza montoDeuda a 0 (se marca como pagada)
-            val nuevo = pago.copy(montoDeuda = 0.0)
-            pagoRepo.insert(nuevo)
+            deudaRepo.insert(Deuda(clienteId = clienteId, monto = monto, notas = notas.trim()))
+            _state.value = _state.value.copy(mostrarFormulario = false)
         }
+    }
+
+    fun marcarPagada(d: Deuda) {
+        viewModelScope.launch { deudaRepo.marcarPagada(d.id) }
+    }
+
+    fun eliminar(d: Deuda) {
+        viewModelScope.launch { deudaRepo.delete(d) }
     }
 }

@@ -154,7 +154,16 @@ fun AgendaScreen(
                             item = item,
                             onEditar = { navController.navigate("cita_form?citaId=${item.cita.id}") },
                             onCambiarEstado = { estado -> viewModel.actualizarEstado(item.cita, estado) },
-                            onEliminar = { viewModel.eliminarCita(item.cita) }
+                            onEliminar = { viewModel.eliminarCita(item.cita) },
+                            onCobrar = {
+                                val cid = item.cita.clienteId
+                                val sid = item.cita.servicioId
+                                val url = buildString {
+                                    append("caja?clienteId=$cid")
+                                    if (sid != null) append("&servicioId=$sid")
+                                }
+                                navController.navigate(url)
+                            }
                         )
                     }
                 }
@@ -341,7 +350,8 @@ private fun TarjetaCita(
     item: CitaConCliente,
     onEditar: () -> Unit,
     onCambiarEstado: (String) -> Unit,
-    onEliminar: () -> Unit
+    onEliminar: () -> Unit,
+    onCobrar: () -> Unit
 ) {
     val c = item.cita
     val colorEstado = when (c.estado) {
@@ -371,6 +381,14 @@ private fun TarjetaCita(
                 }
                 if (c.estado == "confirmada") {
                     ChipEtiqueta("Completar", onClick = { onCambiarEstado("completada") })
+                }
+                if (c.estado != "cancelada" && c.estado != "completada") {
+                    ChipEtiqueta(
+                        texto = "Cobrar",
+                        onClick = onCobrar,
+                        colorFondo = TikTokCyan.copy(alpha = 0.2f),
+                        colorTexto = TikTokCyan
+                    )
                 }
                 if (c.estado != "cancelada" && c.estado != "completada") {
                     ChipEtiqueta(

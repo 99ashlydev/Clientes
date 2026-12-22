@@ -22,8 +22,6 @@ import cu.ashlydev.clientes.ui.deudas.DeudasScreen
 import cu.ashlydev.clientes.ui.finanzas.FinanzasScreen
 import cu.ashlydev.clientes.ui.finanzas.GastoFormScreen
 import cu.ashlydev.clientes.ui.inicio.InicioScreen
-import cu.ashlydev.clientes.ui.inventario.InventarioScreen
-import cu.ashlydev.clientes.ui.inventario.MaterialFormScreen
 import cu.ashlydev.clientes.ui.mas.MasScreen
 import cu.ashlydev.clientes.ui.rellenos.RellenosScreen
 import cu.ashlydev.clientes.ui.servicios.ComboFormScreen
@@ -47,8 +45,20 @@ fun AppNavHost(navController: NavHostController) {
         composable(Route.Agenda.route) { AgendaScreen(navController) }
         composable(Route.Clientes.route) { ClientesScreen(navController) }
         composable(Route.Servicios.route) { ServiciosScreen(navController) }
-        composable(Route.Caja.route) { CajaScreen() }
-        composable(Route.Mas.route) { MasScreen(navController) }
+
+        // Caja con parámetros opcionales
+        composable(
+            route = "caja?clienteId={clienteId}&servicioId={servicioId}",
+            arguments = listOf(
+                navArgument("clienteId") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("servicioId") { type = NavType.StringType; nullable = true; defaultValue = null }
+            )
+        ) {
+            CajaScreen()
+        }
+
+        // Más (accesible desde Dashboard, sin bottom bar)
+        composable("mas") { MasScreen(navController) }
 
         // Clientes
         composable(
@@ -65,7 +75,7 @@ fun AppNavHost(navController: NavHostController) {
             ClienteDetalleScreen(
                 onBack = { navController.popBackStack() },
                 onEdit = { cid -> navController.navigate(Route.ClienteForm.editar(cid)) },
-                onCobrar = { navController.navigate(Route.Caja.route) },
+                onCobrar = { navController.navigate("caja") },
                 onNuevaCita = { cid -> navController.navigate("cita_form?clienteId=$cid") },
                 onEditarPago = { pid -> navController.navigate(Route.EditarPago.forId(pid)) }
             )
@@ -126,15 +136,6 @@ fun AppNavHost(navController: NavHostController) {
                 type = NavType.StringType; nullable = true; defaultValue = null
             })
         ) { GastoFormScreen(onBack = { navController.popBackStack() }) }
-
-        // Inventario
-        composable("inventario") { InventarioScreen(navController, onBack = { navController.popBackStack() }) }
-        composable(
-            route = "material_form?materialId={materialId}",
-            arguments = listOf(navArgument("materialId") {
-                type = NavType.StringType; nullable = true; defaultValue = null
-            })
-        ) { MaterialFormScreen(onBack = { navController.popBackStack() }) }
 
         // Deudas
         composable("deudas") { DeudasScreen(onBack = { navController.popBackStack() }) }

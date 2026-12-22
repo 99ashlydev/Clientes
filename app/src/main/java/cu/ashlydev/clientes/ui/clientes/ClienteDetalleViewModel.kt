@@ -8,6 +8,7 @@ import cu.ashlydev.clientes.data.local.entity.ListaEspera
 import cu.ashlydev.clientes.data.local.entity.Pago
 import cu.ashlydev.clientes.data.repository.CitaRepository
 import cu.ashlydev.clientes.data.repository.ClienteRepository
+import cu.ashlydev.clientes.data.repository.DeudaRepository
 import cu.ashlydev.clientes.data.repository.PagoRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -30,6 +31,7 @@ class ClienteDetalleViewModel @Inject constructor(
     private val clienteRepo: ClienteRepository,
     private val pagoRepo: PagoRepository,
     private val citaRepo: CitaRepository,
+    private val deudaRepo: DeudaRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -37,14 +39,15 @@ class ClienteDetalleViewModel @Inject constructor(
 
     val state: StateFlow<ClienteDetalleState> = combine(
         clienteRepo.observeById(clienteId),
-        pagoRepo.getPorCliente(clienteId)
-    ) { cliente, pagos ->
+        pagoRepo.getPorCliente(clienteId),
+        deudaRepo.totalPendientePorCliente(clienteId)
+    ) { cliente, pagos, deudaTotal ->
         ClienteDetalleState(
             cliente = cliente,
             pagos = pagos,
             totalGastado = pagos.sumOf { it.total },
             cantidadServicios = pagos.size,
-            deudaTotal = pagos.sumOf { it.montoDeuda }
+            deudaTotal = deudaTotal
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ClienteDetalleState())
 

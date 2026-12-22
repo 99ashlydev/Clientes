@@ -5,6 +5,7 @@ import androidx.room.Room
 import cu.ashlydev.clientes.data.local.ClientesDatabase
 import cu.ashlydev.clientes.data.local.dao.CitaDao
 import cu.ashlydev.clientes.data.local.dao.ClienteDao
+import cu.ashlydev.clientes.data.local.dao.DeudaDao
 import cu.ashlydev.clientes.data.local.dao.GastoDao
 import cu.ashlydev.clientes.data.local.dao.MaterialDao
 import cu.ashlydev.clientes.data.local.dao.PagoDao
@@ -33,4 +34,5 @@ object AppModule {
     @Provides fun providePagoDao(db: ClientesDatabase): PagoDao = db.pagoDao()
     @Provides fun provideGastoDao(db: ClientesDatabase): GastoDao = db.gastoDao()
     @Provides fun provideMaterialDao(db: ClientesDatabase): MaterialDao = db.materialDao()
+    @Provides fun provideDeudaDao(db: ClientesDatabase): DeudaDao = db.deudaDao()
 }

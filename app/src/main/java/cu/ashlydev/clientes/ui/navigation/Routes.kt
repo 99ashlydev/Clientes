@@ -61,7 +61,5 @@ val bottomRoutes = listOf(
     Route.Inicio,
     Route.Agenda,
     Route.Clientes,
-    Route.Servicios,
-    Route.Caja,
-    Route.Mas
+    Route.Servicios
 )

@@ -1,7 +1,6 @@
 package cu.ashlydev.clientes.ui.agenda
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDefaults
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -34,10 +39,13 @@ import cu.ashlydev.clientes.ui.components.TarjetaTikTok
 import cu.ashlydev.clientes.ui.theme.TikTokBackground
 import cu.ashlydev.clientes.ui.theme.TikTokGray
 import cu.ashlydev.clientes.ui.theme.TikTokPink
+import cu.ashlydev.clientes.ui.theme.TikTokSurface
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
 import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
 import cu.ashlydev.clientes.util.Formatos
+import java.util.Calendar
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CitaFormScreen(
     onBack: () -> Unit,
@@ -50,6 +58,7 @@ fun CitaFormScreen(
     var mostrarClientes by remember { mutableStateOf(false) }
     var mostrarServicios by remember { mutableStateOf(false) }
     var horaTexto by remember { mutableStateOf(Formatos.hora(state.fechaInicio)) }
+    var mostrarDatePicker by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -68,7 +77,6 @@ fun CitaFormScreen(
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Cliente
             Text("Clienta *", color = TikTokTextSecondary, fontSize = 12.sp)
             TarjetaTikTok(
                 Modifier.fillMaxWidth(),
@@ -98,7 +106,6 @@ fun CitaFormScreen(
                 }
             }
 
-            // Servicio
             Text("Servicio (opcional)", color = TikTokTextSecondary, fontSize = 12.sp)
             TarjetaTikTok(
                 Modifier.fillMaxWidth(),
@@ -130,6 +137,20 @@ fun CitaFormScreen(
                         }
                     }
                 }
+            }
+
+            // Fecha
+            Text("Fecha *", color = TikTokTextSecondary, fontSize = 12.sp)
+            TarjetaTikTok(
+                Modifier.fillMaxWidth(),
+                onClick = { mostrarDatePicker = true }
+            ) {
+                Text(
+                    text = Formatos.fecha(state.fechaInicio),
+                    color = TikTokTextPrimary,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
             }
 
             // Hora
@@ -166,7 +187,6 @@ fun CitaFormScreen(
                 fontSize = 12.sp
             )
 
-            // Notas
             CampoTexto(
                 valor = state.notas,
                 onValorChange = viewModel::setNotas,
@@ -190,6 +210,56 @@ fun CitaFormScreen(
                 habilitado = !state.guardando && state.clienteId != null
             )
             Spacer(Modifier.height(24.dp))
+        }
+    }
+
+    if (mostrarDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = state.fechaInicio
+        )
+        DatePickerDialog(
+            onDismissRequest = { mostrarDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        // Conservar la hora actual, solo cambiar la fecha
+                        val calActual = Calendar.getInstance().apply { timeInMillis = state.fechaInicio }
+                        val calNueva = Calendar.getInstance().apply {
+                            timeInMillis = millis
+                            set(Calendar.HOUR_OF_DAY, calActual.get(Calendar.HOUR_OF_DAY))
+                            set(Calendar.MINUTE, calActual.get(Calendar.MINUTE))
+                            set(Calendar.SECOND, 0)
+                            set(Calendar.MILLISECOND, 0)
+                        }
+                        viewModel.setFecha(calNueva.timeInMillis)
+                    }
+                    mostrarDatePicker = false
+                }) {
+                    Text("Aceptar", color = TikTokPink, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { mostrarDatePicker = false }) {
+                    Text("Cancelar", color = TikTokTextSecondary)
+                }
+            },
+            colors = DatePickerDefaults.colors(containerColor = TikTokSurface)
+        ) {
+            DatePicker(
+                state = datePickerState,
+                colors = DatePickerDefaults.colors(
+                    containerColor = TikTokSurface,
+                    titleContentColor = TikTokTextPrimary,
+                    headlineContentColor = TikTokTextPrimary,
+                    weekdayContentColor = TikTokTextSecondary,
+                    subheadlineContentColor = TikTokTextSecondary,
+                    dayContentColor = TikTokTextPrimary,
+                    selectedDayContainerColor = TikTokPink,
+                    selectedDayContentColor = cu.ashlydev.clientes.ui.theme.TikTokWhite,
+                    todayContentColor = TikTokPink,
+                    todayDateBorderColor = TikTokPink
+                )
+            )
         }
     }
 }

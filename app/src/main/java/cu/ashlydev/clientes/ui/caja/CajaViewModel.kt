@@ -1,5 +1,6 @@
 package cu.ashlydev.clientes.ui.caja
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cu.ashlydev.clientes.data.local.entity.Combo
@@ -59,7 +60,6 @@ data class CajaUiState(
     val guardado: Boolean = false,
     val pagoGuardadoId: Long? = null,
     val error: String? = null,
-    // Variantes del servicio seleccionado (para el modal)
     val variantesParaServicio: List<Variante> = emptyList(),
     val servicioParaVariante: Servicio? = null
 )
@@ -70,8 +70,12 @@ class CajaViewModel @Inject constructor(
     private val servicioRepo: ServicioRepository,
     private val pagoRepo: PagoRepository,
     private val materialRepo: MaterialRepository,
-    private val ajustes: AjustesStore
+    private val ajustes: AjustesStore,
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+
+    private val clienteIdPre: Long? = savedStateHandle.get<String>("clienteId")?.toLongOrNull()?.takeIf { it > 0 }
+    private val servicioIdPre: Long? = savedStateHandle.get<String>("servicioId")?.toLongOrNull()?.takeIf { it > 0 }
 
     private val _state = MutableStateFlow(CajaUiState())
     val state: StateFlow<CajaUiState> = _state.asStateFlow()
@@ -81,10 +85,25 @@ class CajaViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            clienteRepo.getAll().collect { lista -> _state.value = _state.value.copy(clientes = lista) }
+            clienteRepo.getAll().collect { lista ->
+                _state.value = _state.value.copy(clientes = lista)
+                // Si venía clienteId precargado y aún no lo hemos aplicado, aplicarlo
+                if (clienteIdPre != null && _state.value.clienteId == null) {
+                    _state.value = _state.value.copy(clienteId = clienteIdPre)
+                }
+            }
         }
         viewModelScope.launch {
-            servicioRepo.getServiciosActivos().collect { lista -> _state.value = _state.value.copy(servicios = lista) }
+            servicioRepo.getServiciosActivos().collect { lista ->
+                _state.value = _state.value.copy(servicios = lista)
+                // Si venía servicioId precargado y aún no hay líneas, precargarlo
+                if (servicioIdPre != null && _state.value.lineas.isEmpty()) {
+                    val s = lista.firstOrNull { it.id == servicioIdPre }
+                    if (s != null) {
+                        solicitarServicio(s)
+                    }
+                }
+            }
         }
         viewModelScope.launch {
             servicioRepo.getCombosActivos().collect { lista -> _state.value = _state.value.copy(combos = lista) }
@@ -99,7 +118,6 @@ class CajaViewModel @Inject constructor(
 
     fun setCliente(id: Long) { _state.value = _state.value.copy(clienteId = id) }
 
-    // Ahora: al agregar un servicio, si tiene variantes, se abre el modal para elegir
     fun solicitarServicio(s: Servicio) {
         viewModelScope.launch {
             val variantes = servicioRepo.getVariantesDeServicioList(s.id).filter { it.activa }
@@ -254,13 +272,9 @@ class CajaViewModel @Inject constructor(
                         cantidad = l.cantidad
                     )
                 )
-                // Consumo automático de inventario si el servicio tiene nota con materiales
-                if (l.servicioId != null) {
-                    consumirMaterialesDeServicio(l.servicioId)
-                }
+                if (l.servicioId != null) consumirMaterialesDeServicio(l.servicioId)
             }
 
-            // Actualizar fecha de último servicio y próximo relleno
             val cliente = clienteRepo.getById(s.clienteId!!)
             if (cliente != null) {
                 val diasRelleno = calcularDiasRelleno(s, cliente.diasRelleno)
@@ -277,11 +291,6 @@ class CajaViewModel @Inject constructor(
         }
     }
 
-    /**
-     * Consumo automático de inventario:
-     * El servicio tiene `notas` con formato "materialId:cantidad, materialId:cantidad"
-     * Ejemplo: "1:2.5, 3:1" → consume 2.5 del material 1 y 1 del material 3
-     */
     private suspend fun consumirMaterialesDeServicio(servicioId: Long) {
         val servicio = servicioRepo.getServicioById(servicioId) ?: return
         val notas = servicio.notas.trim()

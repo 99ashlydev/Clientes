@@ -35,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import cu.ashlydev.clientes.ui.theme.TikTokBackground
 import cu.ashlydev.clientes.ui.theme.TikTokGray
 import cu.ashlydev.clientes.ui.theme.TikTokGrayLight
 import cu.ashlydev.clientes.ui.theme.TikTokPink
@@ -85,11 +84,12 @@ fun TarjetaTikTok(
     contenido: @Composable () -> Unit
 ) {
     val m = if (onClick != null) modifier.clickable { onClick() } else modifier
-    Box(
+    Column(
         modifier = m
             .clip(RoundedCornerShape(14.dp))
             .background(TikTokSurface)
-            .padding(14.dp)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         contenido()
     }

@@ -58,15 +58,22 @@ fun InicioScreen(
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold
             )
-            Text(
-                text = "Resumen",
-                color = TikTokTextPrimary,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = "Resumen",
+                    color = TikTokTextPrimary,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                ChipEtiqueta(
+                    texto = "Más",
+                    onClick = { navController.navigate("mas") }
+                )
+            }
         }
 
-        // Ingresos del día y del mes (cifra arriba, etiqueta abajo)
+        // Ingresos del día y del mes
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 TarjetaTikTok(Modifier.weight(1f)) {
