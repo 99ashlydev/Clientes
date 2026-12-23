@@ -14,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -90,23 +91,19 @@ class FinanzasViewModel @Inject constructor(
                     )
                 }.sortedByDescending { it.gastado }.take(10)
 
-                Triple(
-                    FinanzasUiState(
-                        periodo = p,
-                        ingresos = ingresos,
-                        gastos = totalGastos,
-                        gananciaNeta = ingresos - totalGastos,
-                        cantidadPagos = cantidad,
-                        ticketPromedio = if (cantidad > 0) ingresos / cantidad else 0.0,
-                        serviciosRentables = rentables,
-                        clientasTop = top,
-                        listaGastos = gastos,
-                        cargando = false
-                    ),
-                    p,
-                    totalGastos
+                FinanzasUiState(
+                    periodo = p,
+                    ingresos = ingresos,
+                    gastos = totalGastos,
+                    gananciaNeta = ingresos - totalGastos,
+                    cantidadPagos = cantidad,
+                    ticketPromedio = if (cantidad > 0) ingresos / cantidad else 0.0,
+                    serviciosRentables = rentables,
+                    clientasTop = top,
+                    listaGastos = gastos,
+                    cargando = false
                 )
-            }.collect { (estado, _, _) ->
+            }.collect { estado ->
                 _state.value = estado
             }
         }

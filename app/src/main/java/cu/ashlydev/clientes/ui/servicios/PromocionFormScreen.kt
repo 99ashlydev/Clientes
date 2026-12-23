@@ -1,21 +1,17 @@
 package cu.ashlydev.clientes.ui.servicios
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.outlined.RadioButtonUnchecked
-import androidx.compose.material3.Icon
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,22 +27,19 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import cu.ashlydev.clientes.ui.components.BotonPrincipal
 import cu.ashlydev.clientes.ui.components.CampoTexto
 import cu.ashlydev.clientes.ui.components.PantallaHeader
-import cu.ashlydev.clientes.ui.components.TarjetaTikTok
 import cu.ashlydev.clientes.ui.theme.TikTokBackground
-import cu.ashlydev.clientes.ui.theme.TikTokCyan
+import cu.ashlydev.clientes.ui.theme.TikTokGray
+import cu.ashlydev.clientes.ui.theme.TikTokGrayLight
 import cu.ashlydev.clientes.ui.theme.TikTokPink
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
-import cu.ashlydev.clientes.ui.theme.TikTokTextSecondary
-import cu.ashlydev.clientes.util.Moneda
-import cu.ashlydev.clientes.util.rememberMoneda
+import cu.ashlydev.clientes.ui.theme.TikTokWhite
 
 @Composable
-fun ComboFormScreen(
+fun PromocionFormScreen(
     onBack: () -> Unit,
-    viewModel: ComboFormViewModel = hiltViewModel()
+    viewModel: PromocionFormViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
-    val moneda = rememberMoneda()
 
     LaunchedEffect(state.guardado) { if (state.guardado) onBack() }
 
@@ -56,7 +49,7 @@ fun ComboFormScreen(
             .background(TikTokBackground)
     ) {
         PantallaHeader(
-            titulo = if (state.id != null) "Editar combo" else "Nuevo combo",
+            titulo = if (state.id != null) "Editar promoción" else "Nueva promoción",
             onBack = onBack
         )
         Column(
@@ -67,32 +60,29 @@ fun ComboFormScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             CampoTexto(state.nombre, viewModel::setNombre, "Nombre *")
-            CampoTexto(state.precio, viewModel::setPrecio, "Precio del combo", teclado = KeyboardType.Decimal)
-            CampoTexto(state.duracionMin, viewModel::setDuracion, "Duración (min)", teclado = KeyboardType.Number)
+            CampoTexto(state.porcentaje, viewModel::setPorcentaje, "Porcentaje de descuento (%)", teclado = KeyboardType.Decimal)
+            CampoTexto(state.montoFijo, viewModel::setMontoFijo, "O monto fijo de descuento", teclado = KeyboardType.Decimal)
+            Text(
+                text = "Usa porcentaje o monto fijo (si llenas los dos, se aplicará el porcentaje)",
+                color = TikTokGray,
+                fontSize = 12.sp
+            )
 
-            Text("Servicios incluidos (opcional)", color = TikTokTextSecondary, fontSize = 12.sp)
-            if (state.serviciosDisponibles.isEmpty()) {
-                Text("No hay servicios activos", color = TikTokTextSecondary, fontSize = 13.sp)
-            } else {
-                state.serviciosDisponibles.forEach { s ->
-                    val seleccionado = state.seleccionados.contains(s.id)
-                    TarjetaTikTok(
-                        Modifier.fillMaxWidth(),
-                        onClick = { viewModel.toggleServicio(s.id) }
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = if (seleccionado) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                                contentDescription = null,
-                                tint = if (seleccionado) TikTokCyan else TikTokTextSecondary
-                            )
-                            Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                                Text(s.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                                Text("${Moneda.formatear(s.precioBase, moneda)} · ${s.duracionMin} min", color = TikTokTextSecondary, fontSize = 12.sp)
-                            }
-                        }
-                    }
-                }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(top = 8.dp)
+            ) {
+                Text("Activa", color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Switch(
+                    checked = state.activa,
+                    onCheckedChange = { viewModel.setActiva(it) },
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = TikTokWhite,
+                        checkedTrackColor = TikTokPink,
+                        uncheckedThumbColor = TikTokGray,
+                        uncheckedTrackColor = TikTokGrayLight
+                    )
+                )
             }
 
             if (state.error != null) {
