@@ -9,7 +9,6 @@ import cu.ashlydev.clientes.data.local.entity.Deuda
 import cu.ashlydev.clientes.data.local.entity.Pago
 import cu.ashlydev.clientes.data.local.entity.PagoDetalle
 import cu.ashlydev.clientes.data.local.entity.Promocion
-import cu.ashlydev.clientes.data.local.entity.Recargo
 import cu.ashlydev.clientes.data.local.entity.Servicio
 import cu.ashlydev.clientes.data.local.entity.Variante
 import cu.ashlydev.clientes.data.prefs.AjustesStore
@@ -45,16 +44,13 @@ data class CajaUiState(
     val servicios: List<Servicio> = emptyList(),
     val combos: List<Combo> = emptyList(),
     val promociones: List<Promocion> = emptyList(),
-    val recargos: List<Recargo> = emptyList(),
     val lineas: List<LineaCobro> = emptyList(),
-    val recargosSeleccionados: List<Recargo> = emptyList(),
     val promocionSeleccionada: Promocion? = null,
     val propina: Double = 0.0,
     val metodoPago: String = "efectivo",
     val montoPagado: String = "",
     val notas: String = "",
     val subtotal: Double = 0.0,
-    val totalRecargos: Double = 0.0,
     val descuento: Double = 0.0,
     val total: Double = 0.0,
     val montoDeuda: Double = 0.0,
@@ -109,9 +105,6 @@ class CajaViewModel @Inject constructor(
         }
         viewModelScope.launch {
             servicioRepo.getPromocionesActivas().collect { lista -> _state.value = _state.value.copy(promociones = lista) }
-        }
-        viewModelScope.launch {
-            servicioRepo.getRecargosActivos().collect { lista -> _state.value = _state.value.copy(recargos = lista) }
         }
     }
 
@@ -172,13 +165,6 @@ class CajaViewModel @Inject constructor(
         }
     }
 
-    fun toggleRecargo(r: Recargo) {
-        val actuales = _state.value.recargosSeleccionados.toMutableList()
-        if (actuales.any { it.id == r.id }) actuales.removeAll { it.id == r.id }
-        else actuales.add(r)
-        recalcular(_state.value.copy(recargosSeleccionados = actuales))
-    }
-
     fun setPromocion(p: Promocion?) { recalcular(_state.value.copy(promocionSeleccionada = p)) }
 
     fun setPropina(v: String) {
@@ -202,15 +188,13 @@ class CajaViewModel @Inject constructor(
             clientes = _state.value.clientes,
             servicios = _state.value.servicios,
             combos = _state.value.combos,
-            promociones = _state.value.promociones,
-            recargos = _state.value.recargos
+            promociones = _state.value.promociones
         )
     }
 
     private fun recalcular(s: CajaUiState) {
         val subtotal = s.lineas.sumOf { it.precio * it.cantidad }
-        val totalRecargos = s.recargosSeleccionados.sumOf { it.monto }
-        val baseConRecargos = subtotal + totalRecargos
+        val baseConRecargos = subtotal
         val descuento = when {
             s.promocionSeleccionada == null -> 0.0
             s.promocionSeleccionada.porcentajeDescuento > 0 ->
@@ -225,7 +209,6 @@ class CajaViewModel @Inject constructor(
 
         _state.value = s.copy(
             subtotal = subtotal,
-            totalRecargos = totalRecargos,
             descuento = descuento,
             total = total,
             montoDeuda = deuda
@@ -249,10 +232,10 @@ class CajaViewModel @Inject constructor(
             val pago = Pago(
                 clienteId = s.clienteId!!,
                 subtotal = s.subtotal,
-                recargos = s.totalRecargos,
+                recargos = 0.0,
                 descuentos = s.descuento,
                 propina = s.propina,
-                total = s.total,
+                total = pagado,
                 metodoPago = s.metodoPago,
                 montoPagado = pagado,
                 montoDeuda = s.montoDeuda,
@@ -275,7 +258,6 @@ class CajaViewModel @Inject constructor(
                 if (l.servicioId != null) consumirMaterialesDeServicio(l.servicioId)
             }
 
-            // 🔑 Si hay deuda, crear automáticamente un registro en la tabla `deudas`
             if (s.montoDeuda > 0.0) {
                 deudaRepo.insert(
                     Deuda(
@@ -340,7 +322,6 @@ class CajaViewModel @Inject constructor(
             detalle.forEach { d ->
                 sb.appendLine("• ${d.nombre} — ${Moneda.formatear(d.precio, m)}")
             }
-            if (pago.recargos > 0) sb.appendLine("Recargos: +${Moneda.formatear(pago.recargos, m)}")
             if (pago.descuentos > 0) sb.appendLine("Descuento: -${Moneda.formatear(pago.descuentos, m)}")
             if (pago.propina > 0) sb.appendLine("Propina: +${Moneda.formatear(pago.propina, m)}")
             sb.appendLine("*Total: ${Moneda.formatear(pago.total, m)}*")

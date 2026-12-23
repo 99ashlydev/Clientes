@@ -307,9 +307,7 @@ private fun TarjetaCita(
                 if (c.estado == "pendiente") {
                     ChipEtiqueta("Confirmar", onClick = { onCambiarEstado("confirmada") })
                 }
-                if (c.estado == "confirmada") {
-                    ChipEtiqueta("Completar", onClick = { onCambiarEstado("completada") })
-                }
+                // Cobrar aparece primero (solo si no está cancelada ni completada)
                 if (c.estado != "cancelada" && c.estado != "completada") {
                     ChipEtiqueta(
                         texto = "Cobrar",
@@ -317,6 +315,9 @@ private fun TarjetaCita(
                         colorFondo = TikTokCyan.copy(alpha = 0.2f),
                         colorTexto = TikTokCyan
                     )
+                }
+                if (c.estado == "confirmada") {
+                    ChipEtiqueta("Completar", onClick = { onCambiarEstado("completada") })
                 }
                 if (c.estado != "cancelada" && c.estado != "completada") {
                     ChipEtiqueta(

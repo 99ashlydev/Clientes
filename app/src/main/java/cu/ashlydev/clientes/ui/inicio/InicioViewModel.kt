@@ -7,6 +7,7 @@ import cu.ashlydev.clientes.data.local.entity.Cliente
 import cu.ashlydev.clientes.data.prefs.AjustesStore
 import cu.ashlydev.clientes.data.repository.CitaRepository
 import cu.ashlydev.clientes.data.repository.ClienteRepository
+import cu.ashlydev.clientes.data.repository.DeudaRepository
 import cu.ashlydev.clientes.data.repository.GastoRepository
 import cu.ashlydev.clientes.data.repository.PagoRepository
 import cu.ashlydev.clientes.util.Formatos
@@ -44,14 +45,13 @@ class InicioViewModel @Inject constructor(
     clienteRepo: ClienteRepository,
     pagoRepo: PagoRepository,
     gastoRepo: GastoRepository,
+    deudaRepo: DeudaRepository,
     ajustes: AjustesStore
 ) : ViewModel() {
 
     val moneda: StateFlow<String> = ajustes.moneda
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "USD")
 
-    // Usamos Long.MAX_VALUE como "hasta" para no perder pagos nuevos
-    // (Room re-evalúa el Flow cada vez que la tabla cambia)
     private val inicioHoy = Formatos.inicioDelDia(System.currentTimeMillis())
     private val finHoy = Formatos.finDelDia(System.currentTimeMillis())
     private val inicioMes = Formatos.inicioDeMes(System.currentTimeMillis())
@@ -62,7 +62,7 @@ class InicioViewModel @Inject constructor(
     private val pagosHoyFlow = pagoRepo.getEntre(inicioHoy, finHoy)
     private val pagosMesFlow = pagoRepo.getEntre(inicioMes, Long.MAX_VALUE)
     private val gastosMesFlow = gastoRepo.getEntre(inicioMes, Long.MAX_VALUE)
-    private val deudasFlow = pagoRepo.getConDeuda()
+    private val deudasFlow = deudaRepo.totalPendiente()
     private val rellenosFlow = clienteRepo.getRellenosEntre(System.currentTimeMillis(), finSemanaRelleno)
     private val atrasadosFlow = clienteRepo.getRellenosAtrasados(System.currentTimeMillis())
     private val nombreFlow = ajustes.nombreNegocio
@@ -82,7 +82,6 @@ class InicioViewModel @Inject constructor(
         val ingresosHoy = pagosHoy.sumOf { it.total }
         val ingresosMes = pagosMes.sumOf { it.total }
         val gastosTotal = gastosMes.sumOf { it.monto }
-        val deudaTotal = deudas.sumOf { it.montoDeuda }
 
         InicioUiState(
             citasHoy = citas.map { CitaHoy(it, mapa[it.clienteId]) },
@@ -92,7 +91,7 @@ class InicioViewModel @Inject constructor(
             gananciaMes = ingresosMes - gastosTotal,
             rellenosPendientes = rellenos.size,
             rellenosAtrasados = atrasados.size,
-            deudasPendientes = deudaTotal,
+            deudasPendientes = deudas,
             clientasActivas = clientes.count { it.activa },
             nombreNegocio = nombre,
             cargando = false

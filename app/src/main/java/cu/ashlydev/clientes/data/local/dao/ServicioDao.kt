@@ -8,7 +8,6 @@ import androidx.room.Query
 import androidx.room.Update
 import cu.ashlydev.clientes.data.local.entity.Combo
 import cu.ashlydev.clientes.data.local.entity.Promocion
-import cu.ashlydev.clientes.data.local.entity.Recargo
 import cu.ashlydev.clientes.data.local.entity.Servicio
 import cu.ashlydev.clientes.data.local.entity.Variante
 import kotlinx.coroutines.flow.Flow
@@ -16,7 +15,6 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ServicioDao {
 
-    // --- Servicios ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertServicio(s: Servicio): Long
 
@@ -38,7 +36,6 @@ interface ServicioDao {
     @Query("UPDATE servicios SET activo = :activo WHERE id = :id")
     suspend fun setServicioActivo(id: Long, activo: Boolean)
 
-    // --- Variantes ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertVariante(v: Variante): Long
 
@@ -57,7 +54,6 @@ interface ServicioDao {
     @Query("SELECT * FROM variantes WHERE activa = 1")
     fun getVariantesActivas(): Flow<List<Variante>>
 
-    // --- Combos ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertCombo(c: Combo): Long
 
@@ -76,7 +72,6 @@ interface ServicioDao {
     @Query("SELECT * FROM combos WHERE id = :id LIMIT 1")
     suspend fun getComboById(id: Long): Combo?
 
-    // --- Promociones ---
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPromocion(p: Promocion): Long
 
@@ -91,20 +86,4 @@ interface ServicioDao {
 
     @Query("SELECT * FROM promociones WHERE activa = 1")
     fun getPromocionesActivas(): Flow<List<Promocion>>
-
-    // --- Recargos ---
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertRecargo(r: Recargo): Long
-
-    @Update
-    suspend fun updateRecargo(r: Recargo)
-
-    @Delete
-    suspend fun deleteRecargo(r: Recargo)
-
-    @Query("SELECT * FROM recargos ORDER BY nombre ASC")
-    fun getAllRecargos(): Flow<List<Recargo>>
-
-    @Query("SELECT * FROM recargos WHERE activo = 1")
-    fun getRecargosActivos(): Flow<List<Recargo>>
 }

@@ -2,6 +2,7 @@ package cu.ashlydev.clientes.ui.servicios
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,6 +16,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Switch
@@ -39,7 +41,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.NavHostController
 import cu.ashlydev.clientes.data.local.entity.Combo
 import cu.ashlydev.clientes.data.local.entity.Promocion
-import cu.ashlydev.clientes.data.local.entity.Recargo
 import cu.ashlydev.clientes.data.local.entity.Servicio
 import cu.ashlydev.clientes.ui.components.ChipEtiqueta
 import cu.ashlydev.clientes.ui.components.EstadoVacio
@@ -55,7 +56,7 @@ import cu.ashlydev.clientes.ui.theme.TikTokWhite
 import cu.ashlydev.clientes.util.Moneda
 import cu.ashlydev.clientes.util.rememberMoneda
 
-private val tabs = listOf("Servicios", "Combos", "Promos", "Recargos")
+private val tabs = listOf("Servicios", "Combos", "Promos")
 
 @Composable
 fun ServiciosScreen(
@@ -66,82 +67,98 @@ fun ServiciosScreen(
     val moneda = rememberMoneda()
     var tabIndex by remember { mutableStateOf(0) }
 
-    Column(
+    Box(
         modifier = Modifier
             .fillMaxSize()
             .background(TikTokBackground)
     ) {
-        Column(Modifier.padding(horizontal = 16.dp)) {
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = "Servicios",
-                color = TikTokTextPrimary,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            )
-        }
-        Spacer(Modifier.height(10.dp))
-
-        TabRow(
-            selectedTabIndex = tabIndex,
-            containerColor = TikTokBackground,
-            contentColor = TikTokPink,
-            indicator = { positions ->
-                if (tabIndex < positions.size) {
-                    TabRowDefaults.SecondaryIndicator(
-                        modifier = Modifier.tabIndicatorOffset(positions[tabIndex]),
-                        color = TikTokPink
-                    )
-                }
-            },
-            divider = {}
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(bottom = 80.dp)
         ) {
-            tabs.forEachIndexed { i, t ->
-                Tab(
-                    selected = tabIndex == i,
-                    onClick = { tabIndex = i },
-                    text = {
-                        Text(
-                            text = t,
-                            color = if (tabIndex == i) TikTokTextPrimary else TikTokTextSecondary,
-                            fontWeight = if (tabIndex == i) FontWeight.Bold else FontWeight.Normal,
-                            fontSize = 14.sp
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = "Servicios",
+                    color = TikTokTextPrimary,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+
+            TabRow(
+                selectedTabIndex = tabIndex,
+                containerColor = TikTokBackground,
+                contentColor = TikTokPink,
+                indicator = { positions ->
+                    if (tabIndex < positions.size) {
+                        TabRowDefaults.SecondaryIndicator(
+                            modifier = Modifier.tabIndicatorOffset(positions[tabIndex]),
+                            color = TikTokPink
                         )
                     }
+                },
+                divider = {}
+            ) {
+                tabs.forEachIndexed { i, t ->
+                    Tab(
+                        selected = tabIndex == i,
+                        onClick = { tabIndex = i },
+                        text = {
+                            Text(
+                                text = t,
+                                color = if (tabIndex == i) TikTokTextPrimary else TikTokTextSecondary,
+                                fontWeight = if (tabIndex == i) FontWeight.Bold else FontWeight.Normal,
+                                fontSize = 14.sp
+                            )
+                        }
+                    )
+                }
+            }
+
+            when (tabIndex) {
+                0 -> ListaServicios(
+                    servicios = state.servicios,
+                    moneda = moneda,
+                    onEdit = { navController.navigate("servicio_form?servicioId=${it.id}") },
+                    onVariantes = { navController.navigate("variantes/${it.id}") },
+                    onToggle = { s, a -> viewModel.setServicioActivo(s, a) },
+                    onDelete = { viewModel.eliminarServicio(it) }
+                )
+                1 -> ListaCombos(
+                    combos = state.combos,
+                    moneda = moneda,
+                    onEdit = { navController.navigate("combo_form?comboId=${it.id}") },
+                    onToggle = { viewModel.toggleComboActivo(it) },
+                    onDelete = { viewModel.eliminarCombo(it) }
+                )
+                2 -> ListaPromos(
+                    promos = state.promociones,
+                    moneda = moneda,
+                    onEdit = { navController.navigate("promocion_form?promoId=${it.id}") },
+                    onToggle = { viewModel.togglePromocionActiva(it) },
+                    onDelete = { viewModel.eliminarPromocion(it) }
                 )
             }
         }
 
-        when (tabIndex) {
-            0 -> ListaServicios(
-                servicios = state.servicios,
-                moneda = moneda,
-                onEdit = { navController.navigate("servicio_form?servicioId=${it.id}") },
-                onVariantes = { navController.navigate("variantes/${it.id}") },
-                onToggle = { s, a -> viewModel.setServicioActivo(s, a) },
-                onDelete = { viewModel.eliminarServicio(it) }
-            )
-            1 -> ListaCombos(
-                combos = state.combos,
-                moneda = moneda,
-                onEdit = { navController.navigate("combo_form?comboId=${it.id}") },
-                onToggle = { viewModel.toggleComboActivo(it) },
-                onDelete = { viewModel.eliminarCombo(it) }
-            )
-            2 -> ListaPromos(
-                promos = state.promociones,
-                moneda = moneda,
-                onEdit = { navController.navigate("promocion_form?promoId=${it.id}") },
-                onToggle = { viewModel.togglePromocionActiva(it) },
-                onDelete = { viewModel.eliminarPromocion(it) }
-            )
-            3 -> ListaRecargos(
-                recargos = state.recargos,
-                moneda = moneda,
-                onEdit = { navController.navigate("recargo_form?recargoId=${it.id}") },
-                onToggle = { viewModel.toggleRecargoActivo(it) },
-                onDelete = { viewModel.eliminarRecargo(it) }
-            )
+        FloatingActionButton(
+            onClick = {
+                when (tabIndex) {
+                    0 -> navController.navigate("servicio_form")
+                    1 -> navController.navigate("combo_form")
+                    2 -> navController.navigate("promocion_form")
+                }
+            },
+            containerColor = TikTokPink,
+            contentColor = TikTokWhite,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(end = 16.dp, bottom = 96.dp)
+        ) {
+            Icon(Icons.Filled.Add, contentDescription = "Nuevo")
         }
     }
 }
@@ -294,53 +311,6 @@ private fun ListaPromos(
                         )
                     )
                     IconButton(onClick = { onDelete(p) }) {
-                        Icon(Icons.Filled.Delete, contentDescription = "Eliminar", tint = TikTokGray)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ListaRecargos(
-    recargos: List<Recargo>,
-    moneda: String,
-    onEdit: (Recargo) -> Unit,
-    onToggle: (Recargo) -> Unit,
-    onDelete: (Recargo) -> Unit
-) {
-    if (recargos.isEmpty()) {
-        EstadoVacio("Sin recargos", "Toca + para crear tu primer recargo")
-        return
-    }
-    LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.fillMaxSize()
-    ) {
-        items(recargos, key = { it.id }) { r ->
-            TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { onEdit(r) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(r.nombre, color = TikTokTextPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-                        Text(Moneda.formatear(r.monto, moneda), color = TikTokTextSecondary, fontSize = 12.sp)
-                        if (!r.activo) {
-                            Spacer(Modifier.height(4.dp))
-                            ChipEtiqueta("Inactivo", colorFondo = TikTokGrayLight, colorTexto = TikTokGray)
-                        }
-                    }
-                    Switch(
-                        checked = r.activo,
-                        onCheckedChange = { onToggle(r) },
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = TikTokWhite,
-                            checkedTrackColor = TikTokPink,
-                            uncheckedThumbColor = TikTokGray,
-                            uncheckedTrackColor = TikTokGrayLight
-                        )
-                    )
-                    IconButton(onClick = { onDelete(r) }) {
                         Icon(Icons.Filled.Delete, contentDescription = "Eliminar", tint = TikTokGray)
                     }
                 }

@@ -10,11 +10,13 @@ import cu.ashlydev.clientes.data.repository.GastoRepository
 import cu.ashlydev.clientes.data.repository.PagoRepository
 import cu.ashlydev.clientes.util.Formatos
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -35,6 +37,7 @@ data class FinanzasUiState(
     val cargando: Boolean = true
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class FinanzasViewModel @Inject constructor(
     private val pagoRepo: PagoRepository,
@@ -43,75 +46,88 @@ class FinanzasViewModel @Inject constructor(
     private val ajustes: AjustesStore
 ) : ViewModel() {
 
+    private val _periodo = MutableStateFlow("mes")
     private val _state = MutableStateFlow(FinanzasUiState())
     val state: StateFlow<FinanzasUiState> = _state.asStateFlow()
 
     val moneda: StateFlow<String> = ajustes.moneda
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), "USD")
 
-    init { cargar("mes") }
+    private val pagosFlow = _periodo.flatMapLatest { p ->
+        val (desde, hasta) = rango(p)
+        pagoRepo.getEntre(desde, hasta)
+    }
 
-    fun cargar(periodo: String) {
+    private val gastosFlow = _periodo.flatMapLatest { p ->
+        val (desde, hasta) = rango(p)
+        gastoRepo.getEntre(desde, hasta)
+    }
+
+    init {
+        viewModelScope.launch {
+            combine(pagosFlow, gastosFlow, _periodo) { pagos, gastos, p ->
+                val ingresos = pagos.sumOf { it.total }
+                val cantidad = pagos.size
+                val totalGastos = gastos.sumOf { it.monto }
+
+                val detalles = mutableListOf<PagoDetalle>()
+                pagos.forEach { pg -> detalles.addAll(pagoRepo.getDetalle(pg.id)) }
+                val rentables = detalles.groupBy { it.nombre }.map { (nombre, lista) ->
+                    ServicioRentable(
+                        nombre = nombre,
+                        cantidad = lista.sumOf { it.cantidad },
+                        ingresos = lista.sumOf { it.precio * it.cantidad }
+                    )
+                }.sortedByDescending { it.ingresos }.take(10)
+
+                val clientes = clienteRepo.getAll().first()
+                val top = pagos.groupBy { it.clienteId }.map { (cid, lista) ->
+                    ClientaTop(
+                        clienteId = cid,
+                        nombre = clientes.firstOrNull { it.id == cid }?.nombre ?: "Cliente #$cid",
+                        gastado = lista.sumOf { it.total },
+                        cantidadPagos = lista.size
+                    )
+                }.sortedByDescending { it.gastado }.take(10)
+
+                Triple(
+                    FinanzasUiState(
+                        periodo = p,
+                        ingresos = ingresos,
+                        gastos = totalGastos,
+                        gananciaNeta = ingresos - totalGastos,
+                        cantidadPagos = cantidad,
+                        ticketPromedio = if (cantidad > 0) ingresos / cantidad else 0.0,
+                        serviciosRentables = rentables,
+                        clientasTop = top,
+                        listaGastos = gastos,
+                        cargando = false
+                    ),
+                    p,
+                    totalGastos
+                )
+            }.collect { (estado, _, _) ->
+                _state.value = estado
+            }
+        }
+    }
+
+    private fun rango(p: String): Pair<Long, Long> {
         val ahora = System.currentTimeMillis()
-        val (desde, hasta) = when (periodo) {
+        return when (p) {
             "hoy" -> Formatos.inicioDelDia(ahora) to Formatos.finDelDia(ahora)
             "semana" -> Formatos.inicioDeSemana(ahora) to Long.MAX_VALUE
             "mes" -> Formatos.inicioDeMes(ahora) to Long.MAX_VALUE
             "ano" -> Formatos.inicioDeMes(Formatos.sumarDias(ahora, -365)) to Long.MAX_VALUE
             else -> Formatos.inicioDeMes(ahora) to Long.MAX_VALUE
         }
+    }
 
-        _state.value = _state.value.copy(periodo = periodo, cargando = true)
-
-        viewModelScope.launch {
-            val pagos = pagoRepo.getEntreLista(desde, hasta)
-            val totalGastos = gastoRepo.totalEntre(desde, hasta)
-            val gastos = gastoRepo.getEntre(desde, hasta).first()
-
-            val ingresos = pagos.sumOf { it.total }
-            val cantidad = pagos.size
-
-            val detalles = mutableListOf<PagoDetalle>()
-            pagos.forEach { p -> detalles.addAll(pagoRepo.getDetalle(p.id)) }
-            val agrupado = detalles.groupBy { it.nombre }
-            val rentables = agrupado.map { (nombre, lista) ->
-                ServicioRentable(
-                    nombre = nombre,
-                    cantidad = lista.sumOf { it.cantidad },
-                    ingresos = lista.sumOf { it.precio * it.cantidad }
-                )
-            }.sortedByDescending { it.ingresos }.take(10)
-
-            val clientes = clienteRepo.getAll().first()
-            val porCliente = pagos.groupBy { it.clienteId }
-            val top = porCliente.map { (cid, lista) ->
-                ClientaTop(
-                    clienteId = cid,
-                    nombre = clientes.firstOrNull { it.id == cid }?.nombre ?: "Cliente #$cid",
-                    gastado = lista.sumOf { it.total },
-                    cantidadPagos = lista.size
-                )
-            }.sortedByDescending { it.gastado }.take(10)
-
-            _state.value = FinanzasUiState(
-                periodo = periodo,
-                ingresos = ingresos,
-                gastos = totalGastos,
-                gananciaNeta = ingresos - totalGastos,
-                cantidadPagos = cantidad,
-                ticketPromedio = if (cantidad > 0) ingresos / cantidad else 0.0,
-                serviciosRentables = rentables,
-                clientasTop = top,
-                listaGastos = gastos,
-                cargando = false
-            )
-        }
+    fun cargar(periodo: String) {
+        _periodo.value = periodo
     }
 
     fun eliminarGasto(g: Gasto) {
-        viewModelScope.launch {
-            gastoRepo.delete(g)
-            cargar(_state.value.periodo)
-        }
+        viewModelScope.launch { gastoRepo.delete(g) }
     }
 }

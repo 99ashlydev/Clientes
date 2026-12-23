@@ -19,7 +19,6 @@ import cu.ashlydev.clientes.data.local.entity.Material
 import cu.ashlydev.clientes.data.local.entity.Pago
 import cu.ashlydev.clientes.data.local.entity.PagoDetalle
 import cu.ashlydev.clientes.data.local.entity.Promocion
-import cu.ashlydev.clientes.data.local.entity.Recargo
 import cu.ashlydev.clientes.data.local.entity.Servicio
 import cu.ashlydev.clientes.data.local.entity.Variante
 
@@ -30,7 +29,6 @@ import cu.ashlydev.clientes.data.local.entity.Variante
         Variante::class,
         Combo::class,
         Promocion::class,
-        Recargo::class,
         Cita::class,
         ListaEspera::class,
         Pago::class,
@@ -39,7 +37,7 @@ import cu.ashlydev.clientes.data.local.entity.Variante
         Material::class,
         Deuda::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class ClientesDatabase : RoomDatabase() {

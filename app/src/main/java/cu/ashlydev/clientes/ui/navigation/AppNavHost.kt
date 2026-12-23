@@ -26,7 +26,6 @@ import cu.ashlydev.clientes.ui.mas.MasScreen
 import cu.ashlydev.clientes.ui.rellenos.RellenosScreen
 import cu.ashlydev.clientes.ui.servicios.ComboFormScreen
 import cu.ashlydev.clientes.ui.servicios.PromocionFormScreen
-import cu.ashlydev.clientes.ui.servicios.RecargoFormScreen
 import cu.ashlydev.clientes.ui.servicios.ServicioFormScreen
 import cu.ashlydev.clientes.ui.servicios.ServiciosScreen
 import cu.ashlydev.clientes.ui.servicios.VariantesScreen
@@ -52,9 +51,7 @@ fun AppNavHost(navController: NavHostController) {
                 navArgument("clienteId") { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument("servicioId") { type = NavType.StringType; nullable = true; defaultValue = null }
             )
-        ) {
-            CajaScreen()
-        }
+        ) { CajaScreen() }
 
         composable("mas") { MasScreen(navController) }
 
@@ -103,13 +100,6 @@ fun AppNavHost(navController: NavHostController) {
                 type = NavType.StringType; nullable = true; defaultValue = null
             })
         ) { PromocionFormScreen(onBack = { navController.popBackStack() }) }
-
-        composable(
-            route = "recargo_form?recargoId={recargoId}",
-            arguments = listOf(navArgument("recargoId") {
-                type = NavType.StringType; nullable = true; defaultValue = null
-            })
-        ) { RecargoFormScreen(onBack = { navController.popBackStack() }) }
 
         composable(
             route = "cita_form?citaId={citaId}&clienteId={clienteId}&fecha={fecha}",

@@ -30,10 +30,6 @@ sealed class Route(val route: String, val label: String) {
         fun crear() = "promocion_form"
         fun editar(id: Long) = "promocion_form?promoId=$id"
     }
-    data object RecargoForm : Route("recargo_form?recargoId={recargoId}", "Formulario recargo") {
-        fun crear() = "recargo_form"
-        fun editar(id: Long) = "recargo_form?recargoId=$id"
-    }
     data object CitaForm : Route("cita_form?citaId={citaId}", "Formulario cita") {
         fun crear() = "cita_form"
         fun editar(id: Long) = "cita_form?citaId=$id"
@@ -41,16 +37,11 @@ sealed class Route(val route: String, val label: String) {
     data object EsperaForm : Route("espera_form", "Lista de espera")
     data object Rellenos : Route("rellenos", "Rellenos")
     data object Finanzas : Route("finanzas", "Finanzas")
-    data object Inventario : Route("inventario", "Inventario")
     data object Ajustes : Route("ajustes", "Ajustes")
     data object Deudas : Route("deudas", "Deudas")
     data object GastoForm : Route("gasto_form?gastoId={gastoId}", "Nuevo gasto") {
         fun crear() = "gasto_form"
         fun editar(id: Long) = "gasto_form?gastoId=$id"
-    }
-    data object MaterialForm : Route("material_form?materialId={materialId}", "Formulario material") {
-        fun crear() = "material_form"
-        fun editar(id: Long) = "material_form?materialId=$id"
     }
     data object EditarPago : Route("editar_pago/{pagoId}", "Editar pago") {
         fun forId(id: Long) = "editar_pago/$id"

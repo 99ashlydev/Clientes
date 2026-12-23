@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cu.ashlydev.clientes.data.local.entity.Cliente
 import cu.ashlydev.clientes.data.local.entity.Deuda
+import cu.ashlydev.clientes.data.local.entity.Pago
 import cu.ashlydev.clientes.data.repository.ClienteRepository
 import cu.ashlydev.clientes.data.repository.DeudaRepository
+import cu.ashlydev.clientes.data.repository.PagoRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -30,7 +32,8 @@ data class DeudasUiState(
 @HiltViewModel
 class DeudasViewModel @Inject constructor(
     private val deudaRepo: DeudaRepository,
-    private val clienteRepo: ClienteRepository
+    private val clienteRepo: ClienteRepository,
+    private val pagoRepo: PagoRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(DeudasUiState())
@@ -70,7 +73,25 @@ class DeudasViewModel @Inject constructor(
     }
 
     fun marcarPagada(d: Deuda) {
-        viewModelScope.launch { deudaRepo.marcarPagada(d.id) }
+        viewModelScope.launch {
+            // 1. Crear un Pago por el monto de la deuda para que sume a los ingresos
+            pagoRepo.insert(
+                Pago(
+                    clienteId = d.clienteId,
+                    subtotal = d.monto,
+                    recargos = 0.0,
+                    descuentos = 0.0,
+                    propina = 0.0,
+                    total = d.monto,
+                    metodoPago = "efectivo",
+                    montoPagado = d.monto,
+                    montoDeuda = 0.0,
+                    notas = "Pago de deuda: ${d.notas}"
+                )
+            )
+            // 2. Marcar la deuda como pagada
+            deudaRepo.marcarPagada(d.id)
+        }
     }
 
     fun eliminar(d: Deuda) {

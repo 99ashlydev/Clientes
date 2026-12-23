@@ -4,9 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cu.ashlydev.clientes.data.local.entity.Combo
 import cu.ashlydev.clientes.data.local.entity.Promocion
-import cu.ashlydev.clientes.data.local.entity.Recargo
 import cu.ashlydev.clientes.data.local.entity.Servicio
-import cu.ashlydev.clientes.data.local.entity.Variante
 import cu.ashlydev.clientes.data.repository.ServicioRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,8 +17,7 @@ import javax.inject.Inject
 data class ServiciosUiState(
     val servicios: List<Servicio> = emptyList(),
     val combos: List<Combo> = emptyList(),
-    val promociones: List<Promocion> = emptyList(),
-    val recargos: List<Recargo> = emptyList()
+    val promociones: List<Promocion> = emptyList()
 )
 
 @HiltViewModel
@@ -31,10 +28,9 @@ class ServiciosViewModel @Inject constructor(
     val uiState: StateFlow<ServiciosUiState> = combine(
         repo.getAllServicios(),
         repo.getAllCombos(),
-        repo.getAllPromociones(),
-        repo.getAllRecargos()
-    ) { servicios, combos, promos, recargos ->
-        ServiciosUiState(servicios, combos, promos, recargos)
+        repo.getAllPromociones()
+    ) { servicios, combos, promos ->
+        ServiciosUiState(servicios, combos, promos)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ServiciosUiState())
 
     fun setServicioActivo(servicio: Servicio, activo: Boolean) {
@@ -44,14 +40,9 @@ class ServiciosViewModel @Inject constructor(
     fun eliminarServicio(s: Servicio) { viewModelScope.launch { repo.deleteServicio(s) } }
     fun eliminarCombo(c: Combo) { viewModelScope.launch { repo.deleteCombo(c) } }
     fun eliminarPromocion(p: Promocion) { viewModelScope.launch { repo.deletePromocion(p) } }
-    fun eliminarRecargo(r: Recargo) { viewModelScope.launch { repo.deleteRecargo(r) } }
 
     fun togglePromocionActiva(p: Promocion) {
         viewModelScope.launch { repo.updatePromocion(p.copy(activa = !p.activa)) }
-    }
-
-    fun toggleRecargoActivo(r: Recargo) {
-        viewModelScope.launch { repo.updateRecargo(r.copy(activo = !r.activo)) }
     }
 
     fun toggleComboActivo(c: Combo) {

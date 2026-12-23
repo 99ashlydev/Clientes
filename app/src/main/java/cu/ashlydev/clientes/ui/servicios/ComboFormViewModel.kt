@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cu.ashlydev.clientes.data.local.entity.Combo
+import cu.ashlydev.clientes.data.local.entity.Servicio
 import cu.ashlydev.clientes.data.repository.ServicioRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,7 +22,9 @@ data class ComboFormState(
     val activo: Boolean = true,
     val guardando: Boolean = false,
     val guardado: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val serviciosDisponibles: List<Servicio> = emptyList(),
+    val seleccionados: Set<Long> = emptySet()
 )
 
 @HiltViewModel
@@ -36,16 +39,23 @@ class ComboFormViewModel @Inject constructor(
     val state: StateFlow<ComboFormState> = _state.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            repo.getServiciosActivos().collect { lista ->
+                _state.value = _state.value.copy(serviciosDisponibles = lista)
+            }
+        }
         if (comboId > 0L) {
             viewModelScope.launch {
                 repo.getComboById(comboId)?.let { c ->
-                    _state.value = ComboFormState(
+                    val ids = c.serviciosIds.split(",").mapNotNull { it.trim().toLongOrNull() }.toSet()
+                    _state.value = _state.value.copy(
                         id = c.id,
                         nombre = c.nombre,
                         precio = c.precio.toString(),
                         duracionMin = c.duracionMin.toString(),
                         serviciosIds = c.serviciosIds,
-                        activo = c.activo
+                        activo = c.activo,
+                        seleccionados = ids
                     )
                 }
             }
@@ -57,7 +67,15 @@ class ComboFormViewModel @Inject constructor(
         if (v.isEmpty() || v.matches(Regex("\\d*\\.?\\d*"))) _state.value = _state.value.copy(precio = v)
     }
     fun setDuracion(v: String) { if (v.all { it.isDigit() }) _state.value = _state.value.copy(duracionMin = v) }
-    fun setServiciosIds(v: String) { _state.value = _state.value.copy(serviciosIds = v) }
+
+    fun toggleServicio(id: Long) {
+        val actuales = _state.value.seleccionados.toMutableSet()
+        if (actuales.contains(id)) actuales.remove(id) else actuales.add(id)
+        _state.value = _state.value.copy(
+            seleccionados = actuales,
+            serviciosIds = actuales.joinToString(",")
+        )
+    }
 
     fun guardar() {
         val s = _state.value
@@ -74,7 +92,7 @@ class ComboFormViewModel @Inject constructor(
                 nombre = s.nombre.trim(),
                 precio = precio,
                 duracionMin = dur,
-                serviciosIds = s.serviciosIds.trim(),
+                serviciosIds = s.seleccionados.joinToString(","),
                 activo = s.activo
             )
             if (existente == null) repo.insertCombo(combo) else repo.updateCombo(combo)

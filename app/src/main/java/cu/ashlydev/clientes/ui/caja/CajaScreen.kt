@@ -48,7 +48,6 @@ import cu.ashlydev.clientes.ui.components.TarjetaTikTok
 import cu.ashlydev.clientes.ui.theme.TikTokBackground
 import cu.ashlydev.clientes.ui.theme.TikTokCyan
 import cu.ashlydev.clientes.ui.theme.TikTokGray
-import cu.ashlydev.clientes.ui.theme.TikTokGrayLight
 import cu.ashlydev.clientes.ui.theme.TikTokPink
 import cu.ashlydev.clientes.ui.theme.TikTokSurface
 import cu.ashlydev.clientes.ui.theme.TikTokTextPrimary
@@ -116,7 +115,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
     var mostrarClientes by remember { mutableStateOf(false) }
     var mostrarServicios by remember { mutableStateOf(false) }
     var mostrarCombos by remember { mutableStateOf(false) }
-    var mostrarRecargos by remember { mutableStateOf(false) }
     var mostrarPromos by remember { mutableStateOf(false) }
     var mostrarRecibo by remember { mutableStateOf(false) }
     var mensajeRecibo by remember { mutableStateOf("") }
@@ -285,8 +283,7 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChipEtiqueta("+ Servicio", onClick = { mostrarServicios = !mostrarServicios })
                     ChipEtiqueta("+ Combo", onClick = { mostrarCombos = !mostrarCombos }, colorFondo = TikTokCyan.copy(alpha = 0.2f), colorTexto = TikTokCyan)
-                    ChipEtiqueta("+ Recargo", onClick = { mostrarRecargos = !mostrarRecargos }, colorFondo = TikTokGrayLight, colorTexto = TikTokGray)
-                    ChipEtiqueta("Promo", onClick = { mostrarPromos = !mostrarPromos }, colorFondo = TikTokGrayLight, colorTexto = TikTokGray)
+                    ChipEtiqueta("Promo", onClick = { mostrarPromos = !mostrarPromos }, colorFondo = TikTokGray.copy(alpha = 0.1f), colorTexto = TikTokGray)
                 }
             }
 
@@ -314,28 +311,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                                 mostrarCombos = false
                             }) {
                                 Text("${c.nombre} — ${Moneda.formatear(c.precio, moneda)}", color = TikTokTextPrimary, fontSize = 14.sp)
-                            }
-                        }
-                    }
-                }
-            }
-
-            if (mostrarRecargos) {
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        state.recargos.forEach { r ->
-                            val seleccionado = state.recargosSeleccionados.any { it.id == r.id }
-                            TarjetaTikTok(Modifier.fillMaxWidth(), onClick = { viewModel.toggleRecargo(r) }) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = if (seleccionado) "✓ ${r.nombre}" else r.nombre,
-                                        color = if (seleccionado) TikTokPink else TikTokTextPrimary,
-                                        fontSize = 14.sp,
-                                        fontWeight = if (seleccionado) FontWeight.Bold else FontWeight.Normal,
-                                        modifier = Modifier.weight(1f)
-                                    )
-                                    Text("+${Moneda.formatear(r.monto, moneda)}", color = TikTokTextSecondary, fontSize = 13.sp)
-                                }
                             }
                         }
                     }
@@ -400,7 +375,6 @@ private fun CobrarTab(viewModel: CajaViewModel) {
                     TarjetaTikTok(Modifier.fillMaxWidth()) {
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             FilaResumen("Subtotal", Moneda.formatear(state.subtotal, moneda))
-                            if (state.totalRecargos > 0) FilaResumen("Recargos", "+${Moneda.formatear(state.totalRecargos, moneda)}")
                             if (state.descuento > 0) FilaResumen("Descuento", "-${Moneda.formatear(state.descuento, moneda)}")
                             CampoTexto(
                                 valor = if (state.propina == 0.0) "" else state.propina.toString(),

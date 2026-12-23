@@ -3,7 +3,6 @@ package cu.ashlydev.clientes.data.repository
 import cu.ashlydev.clientes.data.local.dao.ServicioDao
 import cu.ashlydev.clientes.data.local.entity.Combo
 import cu.ashlydev.clientes.data.local.entity.Promocion
-import cu.ashlydev.clientes.data.local.entity.Recargo
 import cu.ashlydev.clientes.data.local.entity.Servicio
 import cu.ashlydev.clientes.data.local.entity.Variante
 import kotlinx.coroutines.flow.Flow
@@ -41,10 +40,4 @@ class ServicioRepository @Inject constructor(
     suspend fun insertPromocion(p: Promocion): Long = dao.insertPromocion(p)
     suspend fun updatePromocion(p: Promocion) = dao.updatePromocion(p)
     suspend fun deletePromocion(p: Promocion) = dao.deletePromocion(p)
-
-    fun getAllRecargos(): Flow<List<Recargo>> = dao.getAllRecargos()
-    fun getRecargosActivos(): Flow<List<Recargo>> = dao.getRecargosActivos()
-    suspend fun insertRecargo(r: Recargo): Long = dao.insertRecargo(r)
-    suspend fun updateRecargo(r: Recargo) = dao.updateRecargo(r)
-    suspend fun deleteRecargo(r: Recargo) = dao.deleteRecargo(r)
 }
